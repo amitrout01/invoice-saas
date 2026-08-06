@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Add Customer | InvoicePro</title>
+
+<link rel="stylesheet" th:href="@{/css/sidebar.css}">
+<link rel="stylesheet" th:href="@{/css/add-customers.css}">
+
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+	<div class="layout">
+
+		<!-- Sidebar -->
+		<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+		<!-- Main Content -->
+		<div class="main-content">
+
+			<!-- Top Header -->
+			<div class="page-header">
+
+				<h1>Add Customer</h1>
+
+				<div class="header-right">
+
+					<div class="search-box">
+						<i class="fa-solid fa-magnifying-glass"></i>
+						<input type="text" placeholder="Search anything...">
+					</div>
+
+					<div class="notification">
+						<i class="fa-regular fa-bell"></i>
+					</div>
+
+					<div class="profile">
+
+						<img src="https://i.pravatar.cc/60" alt="Admin">
+
+						<div>
+							<h4>Admin User</h4>
+							<p>Super Admin</p>
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+			<!-- Breadcrumb -->
+			<div class="breadcrumb">
+
+				<a th:href="@{/customers}">Customers</a>
+
+				<span>/</span>
+
+				<span>Add Customer</span>
+
+			</div>
+
+			<!-- Form Card -->
+			<div class="form-card">
+
+				<form th:action="@{/customers/save}" method="post">
+
+					<!-- Basic Information -->
+
+					<h2>Basic Information</h2>
+
+					<div class="form-grid">
+
+						<div class="form-group">
+							<label>Customer Name *</label>
+							<input type="text" name="customerName"
+								placeholder="Enter customer name" required>
+						</div>
+
+						<div class="form-group">
+							<label>Email *</label>
+							<input type="email" name="email"
+								placeholder="Enter email address" required>
+						</div>
+
+						<div class="form-group">
+							<label>Mobile *</label>
+							<input type="text" name="mobile"
+								placeholder="Enter mobile number" required>
+						</div>
+
+						<div class="form-group">
+							<label>GST No.</label>
+							<input type="text" name="gstNumber"
+								placeholder="Enter GST Number">
+						</div>
+
+						<div class="form-group">
+							<label>PAN Number</label>
+							<input type="text" name="panNumber"
+								placeholder="Enter PAN Number">
+						</div>
+
+						<div class="form-group">
+							<label>Customer Type</label>
+
+							<select name="customerType">
+								<option>Regular</option>
+								<option>Premium</option>
+								<option>Wholesale</option>
+							</select>
+
+						</div>
+
+						<div class="form-group">
+							<label>Payment Terms (Days)</label>
+							<input type="number" name="paymentDays"
+								placeholder="Enter Payment Days">
+						</div>
+
+						<div class="form-group">
+							<label>Credit Limit (₹)</label>
+							<input type="number" name="creditLimit"
+								placeholder="Enter Credit Limit">
+						</div>
+
+					</div>
+
+					<!-- Address Information -->
+
+					<h2>Address Information</h2>
+
+					<div class="address-wrapper">
+
+						<!-- Billing Address -->
+
+						<div class="address-card">
+
+							<h3>Billing Address</h3>
+
+							<div class="form-group">
+								<label>Address Line 1 *</label>
+								<input type="text" name="billingAddress1">
+							</div>
+
+							<div class="form-group">
+								<label>Address Line 2</label>
+								<input type="text" name="billingAddress2">
+							</div>
+
+							<div class="three-column">
+
+								<div class="form-group">
+									<label>City *</label>
+									<input type="text" name="billingCity">
+								</div>
+
+								<div class="form-group">
+									<label>State *</label>
+
+									<select name="billingState">
+										<option>Select State</option>
+										<option>Odisha</option>
+										<option>Delhi</option>
+										<option>Maharashtra</option>
+										<option>Karnataka</option>
+									</select>
+
+								</div>
+
+								<div class="form-group">
+									<label>Pin Code *</label>
+									<input type="text" name="billingPin">
+								</div>
+
+							</div>
+
+							<div class="form-group">
+								<label>Country *</label>
+
+								<select name="billingCountry">
+									<option>India</option>
+								</select>
+
+							</div>
+
+						</div>
+
+						<!-- Shipping Address -->
+
+						<div class="address-card">
+
+							<div class="shipping-header">
+
+								<h3>Shipping Address</h3>
+
+								<label>
+									<input type="checkbox">
+									Same as Billing Address
+								</label>
+
+							</div>
+
+							<div class="form-group">
+								<label>Address Line 1 *</label>
+								<input type="text" name="shippingAddress1">
+							</div>
+
+							<div class="form-group">
+								<label>Address Line 2</label>
+								<input type="text" name="shippingAddress2">
+							</div>
+
+							<div class="three-column">
+
+								<div class="form-group">
+									<label>City *</label>
+									<input type="text" name="shippingCity">
+								</div>
+
+								<div class="form-group">
+
+									<label>State *</label>
+
+									<select name="shippingState">
+										<option>Select State</option>
+										<option>Odisha</option>
+										<option>Delhi</option>
+										<option>Maharashtra</option>
+										<option>Karnataka</option>
+									</select>
+
+								</div>
+
+								<div class="form-group">
+									<label>Pin Code *</label>
+									<input type="text" name="shippingPin">
+								</div>
+
+							</div>
+
+							<div class="form-group">
+
+								<label>Country *</label>
+
+								<select name="shippingCountry">
+									<option>India</option>
+								</select>
+
+							</div>
+
+						</div>
+
+					</div>
+
+					<!-- Other Information -->
+
+					<h2>Other Information</h2>
+
+					<div class="form-grid">
+
+						<div class="form-group">
+							<label>Contact Person</label>
+							<input type="text" name="contactPerson">
+						</div>
+
+						<div class="form-group">
+							<label>Designation</label>
+							<input type="text" name="designation">
+						</div>
+
+						<div class="form-group">
+							<label>Phone (Landline)</label>
+							<input type="text" name="landline">
+						</div>
+
+						<div class="form-group">
+							<label>Website</label>
+							<input type="text" name="website">
+						</div>
+
+					</div>
+
+					<div class="form-group">
+						<label>Notes</label>
+						<textarea rows="4" name="notes"></textarea>
+					</div>
+
+					<!-- Buttons -->
+
+					<div class="form-actions">
+
+						<a th:href="@{/customers}" class="btn-cancel">
+							Cancel
+						</a>
+
+						<button type="submit" class="btn-save">
+							Save Customer
+						</button>
+
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</body>
+</html>
