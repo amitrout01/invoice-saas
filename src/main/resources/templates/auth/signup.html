@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoicePro Signup</title>
+
+<link rel="stylesheet" th:href="@{/assets/css/app.css}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+	<div class="container">
+
+		<!-- Left Illustration -->
+		<div class="left-section">
+			<img th:src="@{/images/invoice-illustration.png}"
+				alt="Invoice Illustration">
+		</div>
+
+		<!-- Right Signup Card -->
+		<div class="login-card">
+
+			<div class="logo-section">
+				<h1>Ambika InvoicePro</h1>
+				<p>Create your account</p>
+			</div>
+
+			<!-- Success/Error messages -->
+			<div id="message-container" style="display:none; text-align: center; margin-bottom: 15px; padding: 10px; border-radius: 5px;"></div>
+
+			<form id="signupForm">
+
+				<div class="form-group">
+					<label>Full Name</label> 
+					<input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+				</div>
+
+				<div class="form-group">
+					<label>Email Address</label> 
+					<input type="email" id="email" name="email" placeholder="Enter your email" required>
+				</div>
+
+				<div class="form-group">
+					<label>Mobile Number</label> 
+					<input type="text" id="mobileNumber" name="mobileNumber" placeholder="Enter your mobile number" required>
+				</div>
+
+				<div class="form-group">
+					<label>Password</label> 
+					<div style="position: relative;">
+						<input type="password" id="password" name="password" placeholder="Create a password" required minlength="6" style="width: 100%; padding-right: 40px;">
+						<i class="bi bi-eye-slash toggle-password" data-target="password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #6c757d;"></i>
+					</div>
+				</div>
+
+				<div class="form-group">
+					<label>Confirm Password</label> 
+					<div style="position: relative;">
+						<input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required minlength="6" style="width: 100%; padding-right: 40px;">
+						<i class="bi bi-eye-slash toggle-password" data-target="confirmPassword" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #6c757d;"></i>
+					</div>
+				</div>
+
+				<button type="submit" class="login-btn">Sign Up</button>
+				
+				<div style="text-align: center; margin-top: 15px;">
+					<span>Already have an account? </span>
+					<a th:href="@{/login}" style="color: #4a90e2; font-weight: bold; text-decoration: none;">Login here</a>
+				</div>
+
+			</form>
+
+			<div class="footer">© 2026 InvoicePro. All rights reserved.</div>
+
+		</div>
+
+	</div>
+
+	<script>
+		// Handle Password Visibility Toggles
+		const toggleIcons = document.querySelectorAll('.toggle-password');
+		toggleIcons.forEach(icon => {
+			icon.addEventListener('click', function() {
+				const targetId = this.getAttribute('data-target');
+				const input = document.getElementById(targetId);
+				const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+				input.setAttribute('type', type);
+				this.classList.toggle('bi-eye');
+				this.classList.toggle('bi-eye-slash');
+			});
+		});
+
+		// Handle Form Submission
+		document.getElementById('signupForm').addEventListener('submit', function(e) {
+			e.preventDefault();
+			
+			const fullName = document.getElementById('fullName').value;
+			const email = document.getElementById('email').value;
+			const mobileNumber = document.getElementById('mobileNumber').value;
+			const password = document.getElementById('password').value;
+			const confirmPassword = document.getElementById('confirmPassword').value;
+			
+			const btn = document.querySelector('.login-btn');
+			const msgContainer = document.getElementById('message-container');
+			
+			// Confirm Password Validation
+			if(password !== confirmPassword) {
+				msgContainer.style.display = 'block';
+				msgContainer.style.backgroundColor = '#f8d7da';
+				msgContainer.style.color = '#721c24';
+				msgContainer.innerText = 'Passwords do not match!';
+				return;
+			}
+			
+			btn.innerText = 'Processing...';
+			btn.disabled = true;
+			
+			fetch('/auth/api/signup', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					fullName: fullName,
+					email: email,
+					mobileNumber: mobileNumber,
+					password: password
+				})
+			})
+			.then(response => {
+				if (response.ok) {
+					msgContainer.style.display = 'block';
+					msgContainer.style.backgroundColor = '#d4edda';
+					msgContainer.style.color = '#155724';
+					msgContainer.innerText = 'Registration successful! Redirecting to login...';
+					setTimeout(() => {
+						window.location.href = '/login';
+					}, 2000);
+				} else {
+					return response.text().then(text => { throw new Error(text) });
+				}
+			})
+			.catch(error => {
+				msgContainer.style.display = 'block';
+				msgContainer.style.backgroundColor = '#f8d7da';
+				msgContainer.style.color = '#721c24';
+				msgContainer.innerText = error.message || 'An error occurred during registration.';
+				btn.innerText = 'Sign Up';
+				btn.disabled = false;
+			});
+		});
+	</script>
+
+</body>
+</html>

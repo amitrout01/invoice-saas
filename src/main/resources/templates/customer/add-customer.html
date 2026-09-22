@@ -1,71 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Add Customer | InvoicePro</title>
-
-<link rel="stylesheet" th:href="@{/css/sidebar.css}">
-<link rel="stylesheet" th:href="@{/css/add-customers.css}">
-
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-</head>
-
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
 <body>
 
-	<div class="layout">
+	<div layout:fragment="content">
 
-		<!-- Sidebar -->
-		<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+		<div th:replace="~{fragments/page-header :: pageHeader('Add Customer','Customers / Add Customer')}"></div>
 
-		<!-- Main Content -->
-		<div class="main-content">
-
-			<!-- Top Header -->
-			<div class="page-header">
-
-				<h1>Add Customer</h1>
-
-				<div class="header-right">
-
-					<div class="search-box">
-						<i class="fa-solid fa-magnifying-glass"></i>
-						<input type="text" placeholder="Search anything...">
-					</div>
-
-					<div class="notification">
-						<i class="fa-regular fa-bell"></i>
-					</div>
-
-					<div class="profile">
-
-						<img src="https://i.pravatar.cc/60" alt="Admin">
-
-						<div>
-							<h4>Admin User</h4>
-							<p>Super Admin</p>
-						</div>
-
-					</div>
-
-				</div>
-
-			</div>
-
-			<!-- Breadcrumb -->
-			<div class="breadcrumb">
-
-				<a th:href="@{/customers}">Customers</a>
-
-				<span>/</span>
-
-				<span>Add Customer</span>
-
-			</div>
+		<div class="container-fluid">
 
 			<!-- Form Card -->
 			<div class="form-card">

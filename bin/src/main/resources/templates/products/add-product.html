@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Add Product</title>
+
+<link rel="stylesheet" th:href="@{/css/sidebar.css}">
+<link rel="stylesheet" th:href="@{/css/add-product.css}">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+        <!-- Header -->
+
+        <header class="page-header">
+
+            <div class="left-header">
+
+                <h1>Add Product</h1>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="search-global">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="text"
+                        placeholder="Search anything...">
+
+                </div>
+
+                <i class="fa-regular fa-bell notification"></i>
+
+                <i class="fa-regular fa-calendar calendar"></i>
+
+                <div class="profile-box">
+
+                    <img
+                        src="https://i.pravatar.cc/100?img=12"
+                        alt="Admin">
+
+                    <div>
+
+                        <h4>Admin User</h4>
+                        <span>Super Admin</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Breadcrumb -->
+
+        <div class="breadcrumb">
+
+            <a th:href="@{/products}">
+                Products
+            </a>
+
+            <i class="fa-solid fa-chevron-right"></i>
+
+            <span>Add Product</span>
+
+        </div>
+
+        <!-- Form Card -->
+
+        <form class="product-form">
+
+            <!-- Basic Information -->
+
+            <section class="form-section">
+
+                <div class="section-title">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                    <h2>Basic Information</h2>
+
+                </div>
+
+                <div class="basic-layout">
+
+                    <!-- Left -->
+
+                    <div class="basic-fields">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label>SKU / Product Code *</label>
+                                <input type="text"
+                                    placeholder="Enter SKU code">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Product Name *</label>
+                                <input type="text"
+                                    placeholder="Enter product name">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Category *</label>
+
+                                <select>
+                                    <option>Select Category</option>
+                                    <option>Electronics</option>
+                                    <option>Furniture</option>
+                                    <option>Stationery</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Brand</label>
+                                <input type="text"
+                                    placeholder="Enter brand">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Unit</label>
+
+                                <select>
+                                    <option>Select Unit</option>
+                                    <option>Pcs</option>
+                                    <option>Kg</option>
+                                    <option>Liter</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Product Type</label>
+
+                                <select>
+                                    <option>Goods</option>
+                                    <option>Service</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Right Image Upload -->
+
+                    <div class="image-upload-card">
+
+                        <h3>Product Image</h3>
+
+                        <div class="upload-box">
+
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                            <h4>Upload Product Image</h4>
+
+                            <p>Drag & Drop Image Here</p>
+
+                            <span>OR</span>
+
+                            <input type="file"
+                                id="productImage"
+                                hidden>
+
+                            <label for="productImage"
+                                class="browse-btn">
+
+                                Browse File
+
+                            </label>
+
+                            <small>
+                                JPG, PNG, WEBP (Max 2MB)
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Pricing -->
+
+            <section class="form-section">
+
+                <div class="section-title green">
+
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+
+                    <h2>Pricing & Tax</h2>
+
+                </div>
+
+                <div class="form-grid four-column">
+
+                    <div class="form-group">
+                        <label>Selling Price *</label>
+                        <input type="number"
+                            placeholder="0.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cost Price</label>
+                        <input type="number"
+                            placeholder="0.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label>GST % *</label>
+
+                        <select>
+                            <option>0%</option>
+                            <option>5%</option>
+                            <option>12%</option>
+                            <option selected>18%</option>
+                            <option>28%</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>HSN / SAC Code</label>
+                        <input type="text"
+                            placeholder="Enter HSN">
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Inventory -->
+
+            <section class="form-section">
+
+                <div class="section-title orange">
+
+                    <i class="fa-solid fa-box"></i>
+
+                    <h2>Inventory Information</h2>
+
+                </div>
+
+                <div class="form-grid four-column">
+
+                    <div class="form-group">
+                        <label>Opening Stock *</label>
+                        <input type="number" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Stock</label>
+                        <input type="number" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reorder Level</label>
+                        <input type="number" value="0">
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Track Inventory</label>
+
+                        <div class="switch-wrapper">
+
+                            <label class="switch">
+
+                                <input type="checkbox"
+                                    checked>
+
+                                <span class="slider"></span>
+
+                            </label>
+
+                            <span>Yes</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Additional Information -->
+
+            <section class="form-section">
+
+                <div class="section-title blue">
+
+                    <i class="fa-solid fa-file-lines"></i>
+
+                    <h2>Additional Information</h2>
+
+                </div>
+
+                <div class="additional-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Product Description
+                        </label>
+
+                        <textarea rows="5"
+                            placeholder="Enter product description"></textarea>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>
+                            Notes
+                        </label>
+
+                        <textarea rows="5"
+                            placeholder="Additional notes"></textarea>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Footer -->
+
+            <div class="form-footer">
+
+                <a th:href="@{/products}"
+                    class="back-btn">
+
+                    <i class="fa-solid fa-arrow-left"></i>
+
+                    Back To Products
+
+                </a>
+
+                <div class="action-buttons">
+
+                    <button type="reset"
+                        class="cancel-btn">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                        class="save-btn">
+
+                        <i class="fa-solid fa-floppy-disk"></i>
+
+                        Save Product
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+</body>
+</html>

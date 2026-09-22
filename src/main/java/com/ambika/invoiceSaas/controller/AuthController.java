@@ -11,9 +11,14 @@ public class AuthController {
 		return "auth/login";
 	}
 
+	@GetMapping("/signup")
+	public String signup() {
+		return "auth/signup";
+	}
+
 	@GetMapping("/dashboard")
 	public String dashboard() {
-		return "/dashboard/dashboard";
+		return "dashboard/dashboard";
 	}
 
 	@GetMapping("/customers")
@@ -39,6 +44,16 @@ public class AuthController {
 	@GetMapping("/invoice")
 	public String invoice() {
 		return "invoice/invoice";
+	}
+	
+	@GetMapping("/company")
+	public String noCompany() {
+		return "company/no_company";
+	}
+	
+	@GetMapping("/add_company")
+	public String addCompany() {
+		return "company/add_company";
 	}
 
 }

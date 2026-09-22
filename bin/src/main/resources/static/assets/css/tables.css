@@ -1,0 +1,13 @@
+.table {
+	background: white;
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.table thead {
+	background: #f8fafc;
+}
+
+.table td {
+	vertical-align: middle;
+}

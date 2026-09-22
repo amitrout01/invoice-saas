@@ -1,61 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-
-<head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Products Management</title>
-
-<link rel="stylesheet" th:href="@{/css/sidebar.css}">
-<link rel="stylesheet" th:href="@{/css/products.css}">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-</head>
-
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
 <body>
 
-<div class="layout">
+	<div layout:fragment="content">
 
-    <!-- Sidebar -->
-    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+		<div th:replace="~{fragments/page-header :: pageHeader('Products','Home / Products')}"></div>
 
-    <!-- Main -->
-    <main class="main-content">
-
-        <!-- Header -->
-        <header class="page-header">
-
-            <h1>Products</h1>
-
-            <div class="header-right">
-
-                <div class="search-global">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search anything...">
-                </div>
-
-                <i class="fa-regular fa-bell notification"></i>
-
-                <div class="profile-box">
-
-                    <img
-                        src="https://i.pravatar.cc/100?img=12"
-                        alt="Admin">
-
-                    <div>
-                        <h4>Admin User</h4>
-                        <span>Super Admin</span>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </header>
+		<div class="container-fluid">
 
         <!-- Toolbar -->
 
@@ -292,7 +245,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 
         </section>
 
-    </main>
+	</div>
 
 </div>
 

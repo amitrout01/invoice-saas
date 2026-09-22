@@ -1,0 +1,79 @@
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid #e5e7eb;
+}
+
+.page-title {
+	font-size: 28px;
+	font-weight: 700;
+	margin: 0;
+}
+
+.breadcrumb-nav {
+	font-size: 14px;
+	color: #6b7280;
+	margin-top: 5px;
+}
+
+.navbar {
+	height: 70px;
+}
+
+.dropdown-menu {
+	border: none;
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+
+.app-wrapper {
+	display: flex;
+	min-height: 100vh;
+}
+
+.sidebar {
+	width: 260px;
+	background: #111827;
+	color: white;
+	position: fixed;
+	height: 100%;
+	transition: .3s;
+}
+
+.main-wrapper {
+	margin-left: 260px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.page-content {
+	padding: 30px;
+	min-height: calc(100vh - 120px);
+}
+
+.footer {
+	background: white;
+	border-top: 1px solid #ddd;
+}
+
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 30px;
+}
+
+.page-title {
+	font-size: 28px;
+	font-weight: 700;
+	margin-bottom: 6px;
+}
+
+.breadcrumb-nav {
+	color: #6b7280;
+	font-size: 14px;
+}
