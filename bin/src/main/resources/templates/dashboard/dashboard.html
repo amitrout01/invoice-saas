@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+
+<head>
+
+<title>Dashboard</title>
+
+</head>
+
+<body>
+
+	<div layout:fragment="content">
+
+		<div
+			th:replace="~{fragments/page-header ::
+pageHeader('Dashboard','Home / Dashboard')}">
+		</div>
+
+		<div class="container-fluid">
+
+			<div class="row g-4">
+
+				<div class="col-lg-3">
+
+					<div class="dashboard-card">
+
+						<div class="dashboard-icon">
+
+							<i class="bi bi-currency-rupee"></i>
+
+						</div>
+
+						<div class="dashboard-value">₹0</div>
+
+						<div class="dashboard-title">Total Revenue</div>
+
+					</div>
+
+				</div>
+
+				<div class="col-lg-3">
+
+					<div class="dashboard-card">
+
+						<div class="dashboard-icon">
+
+							<i class="bi bi-receipt"></i>
+
+						</div>
+
+						<div class="dashboard-value">0</div>
+
+						<div class="dashboard-title">Total Invoices</div>
+
+					</div>
+
+				</div>
+
+				<div class="col-lg-3">
+
+					<div class="dashboard-card">
+
+						<div class="dashboard-icon">
+
+							<i class="bi bi-people"></i>
+
+						</div>
+
+						<div class="dashboard-value">0</div>
+
+						<div class="dashboard-title">Customers</div>
+
+					</div>
+
+				</div>
+
+				<div class="col-lg-3">
+
+					<div class="dashboard-card">
+
+						<div class="dashboard-icon">
+
+							<i class="bi bi-box-seam"></i>
+
+						</div>
+
+						<div class="dashboard-value">0</div>
+
+						<div class="dashboard-title">Products</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</body>
+
+</html>

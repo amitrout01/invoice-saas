@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title layout:title-pattern="$CONTENT_TITLE | Invoice SaaS">
+
+	Invoice SaaS</title>
+
+<link rel="stylesheet" th:href="@{/assets/css/bootstrap.min.css}">
+
+<link rel="stylesheet" th:href="@{/assets/css/bootstrap-icons.css}">
+
+<link rel="stylesheet" th:href="@{/assets/css/app.css}">
+
+<link rel="stylesheet" th:href="@{/assets/css/layout.css}">
+
+<link rel="stylesheet" th:href="@{/assets/css/dashboard.css}">
+<link rel="stylesheet" th:href="@{/assets/css/forms.css}">
+<link rel="stylesheet" th:href="@{/assets/css/tables.css}">
+<link rel="stylesheet" th:href="@{/assets/css/buttons.css}">
+<link rel="stylesheet" th:href="@{/assets/css/utilities.css}">
+<link rel="stylesheet" th:href="@{/assets/css/responsive.css}">
+</head>
+
+<body>
+
+	<div class="app-wrapper">
+
+		<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+		<div class="main-wrapper">
+
+			<div th:replace="~{fragments/header :: header}"></div>
+
+			<main class="page-content">
+
+				<div layout:fragment="content"></div>
+
+			</main>
+
+			<div th:replace="~{fragments/footer :: footer}"></div>
+
+		</div>
+
+	</div>
+
+	<script th:src="@{/assets/js/jquery.min.js}"></script>
+
+	<script th:src="@{/assets/js/bootstrap.bundle.min.js}"></script>
+
+	<script th:src="@{/assets/js/app.js}"></script>
+
+	<script th:src="@{/assets/js/sidebar.js}"></script>
+
+	<script th:src="@{/assets/js/ajax.js}"></script>
+
+	<script th:src="@{/assets/js/api.js}"></script>
+
+</body>
+
+</html>

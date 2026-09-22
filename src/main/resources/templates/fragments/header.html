@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <body>
 
@@ -35,8 +36,8 @@
 							data-bs-toggle="dropdown" href="#"> <img
 							src="/assets/images/avatar.png" width="40" class="rounded-circle">
 
-							<span class="fw-semibold"> Super Admin </span> <small
-							class="text-muted"> administrator@invoicesaas.com </small>
+							<span class="fw-semibold" sec:authentication="name"> Super Admin </span> <small
+							class="text-muted" sec:authentication="name"> administrator@invoicesaas.com </small>
 
 						</a>
 

@@ -32,11 +32,10 @@ public class CustomUserDetails implements UserDetails {
 		return user;
 	}
 
-	@Override
-	public Collection<? extends GrantedAuthority> getAuthorities() {
-
-		return Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRoleName()));
-	}
+	    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRoleName()));
+    }
 
 	@Override
 	public String getPassword() {

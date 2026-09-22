@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Company - InvoicePro</title>
+    
+    <link rel="stylesheet" th:href="@{/assets/css/no_company.css}">
+</head>
+<body>
+
+    <div class="empty-state-container">
+		<img th:src="@{/images/invoice-illustration.png}"
+		alt="Invoice Illustration">
+    </div>
+
+        
+        <div class="message-card">
+            
+            <h2>You haven't added any company yet.</h2>
+            
+            <a th:href="@{/add_company}" class="add-btn">Add Company</a>
+            
+        </div>
+        
+    </div>
+
+</body>
+</html>

@@ -1,79 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-
-<head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Customers | InvoicePro</title>
-
-<link rel="stylesheet" th:href="@{/css/customers.css}">
-<link rel="stylesheet" th:href="@{/css/sidebar.css}">
-
-<link rel="stylesheet"
-	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-</head>
-
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
 <body>
+	<div layout:fragment="content">
+		
+		<div th:replace="~{fragments/page-header :: pageHeader('Customers','Home / Customers')}"></div>
 
-	<div class="container">
-
-		<!-- Sidebar -->
-		<div th:replace="~{fragments/sidebar :: sidebar}"></div>
-
-		<!-- Main Content -->
-		<div class="main-content">
-
-			<!-- Header -->
-			<div class="page-header">
-
-				<h1>Customers</h1>
-
-				<div class="header-right">
-
-					<div class="search-box">
-						<i class="fa-solid fa-magnifying-glass"></i> <input type="text"
-							placeholder="Search anything...">
-					</div>
-
-					<div class="notification">
-						<i class="fa-regular fa-bell"></i> <span>5</span>
-					</div>
-
-					<div class="profile">
-
-						<img src="https://i.pravatar.cc/50" alt="Admin">
-
-						<div>
-							<h4>Admin User</h4>
-							<p>Super Admin</p>
-						</div>
-
-						<i class="fa-solid fa-chevron-down"></i>
-
-					</div>
-
-				</div>
-
-			</div>
+		<div class="container-fluid">
 
 			<!-- Action Buttons -->
-
-			<div class="top-actions">
-
-				<a th:href="@{/customers/add}" class="add-btn"> <i
-					class="fa-solid fa-plus"></i> Add Customer
-
+			<div class="d-flex justify-content-between mb-4">
+				<a th:href="@{/customers/add}" class="btn btn-primary">
+					<i class="bi bi-plus"></i> Add Customer
 				</a>
-
-				<button class="import-btn">
-
-					<i class="fa-solid fa-cloud-arrow-up"></i> Import
-
+				<button class="btn btn-outline-secondary">
+					<i class="bi bi-cloud-arrow-up"></i> Import
 				</button>
-
 			</div>
 
 			<!-- Customer Table Section -->
