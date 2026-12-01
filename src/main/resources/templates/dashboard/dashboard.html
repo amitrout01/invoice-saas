@@ -1,103 +1,442 @@
 <!DOCTYPE html>
-
 <html xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
-
 <head>
-
-<title>Dashboard</title>
-
+    <title>Dashboard - Invoice SaaS</title>
 </head>
-
 <body>
 
 	<div layout:fragment="content">
 
 		<div th:replace="~{fragments/page-header :: pageHeader('Dashboard','Home / Dashboard')}"></div>
 
-		<div class="container-fluid">
+		<!-- Theme Selection Carousel (myBillBook Screen Replica) -->
+		<div class="card border-0 shadow-sm p-4 mb-4 bg-white" style="border-radius: 12px;">
+			<div class="text-center mb-3">
+				<h5 class="fw-bold text-dark mb-1">Select Your Theme and Make Your Invoice in 30s</h5>
+				<p class="text-muted small mb-0">Choose your favorite GST invoice style for printing and PDF generation.</p>
+			</div>
 
-			<div class="row g-4">
+			<div class="row g-3 justify-content-center">
+				<!-- Theme 1: Luxury -->
+				<div class="col-md-2 col-sm-4 col-6">
+					<div class="card border p-2 text-center h-100 theme-card position-relative" style="cursor: pointer; border-radius: 10px;" onclick="chooseTheme('Luxury')">
+						<div class="border rounded p-3 mb-2 bg-light d-flex flex-column align-items-center justify-content-center" style="min-height: 120px;">
+							<i class="bi bi-file-earmark-ruled fs-1 text-primary"></i>
+							<small class="text-muted mt-1" style="font-size: 11px;">Header + Gold</small>
+						</div>
+						<div class="fw-bold small">Luxury</div>
+						<button type="button" class="btn btn-sm btn-primary w-100 mt-2 py-1" style="font-size: 11px;">Use Theme</button>
+					</div>
+				</div>
 
-				<div class="col-lg-3">
+				<!-- Theme 2: Stylish -->
+				<div class="col-md-2 col-sm-4 col-6">
+					<div class="card border p-2 text-center h-100 theme-card position-relative" style="cursor: pointer; border-radius: 10px;" onclick="chooseTheme('Stylish')">
+						<div class="border rounded p-3 mb-2 bg-light d-flex flex-column align-items-center justify-content-center" style="min-height: 120px;">
+							<i class="bi bi-file-earmark-medical fs-1 text-danger"></i>
+							<small class="text-muted mt-1" style="font-size: 11px;">Pharma & Retail</small>
+						</div>
+						<div class="fw-bold small">Stylish</div>
+						<button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2 py-1" style="font-size: 11px;">Use Theme</button>
+					</div>
+				</div>
 
-					<div class="dashboard-card">
+				<!-- Theme 3: Advanced GST (Tally) -->
+				<div class="col-md-2 col-sm-4 col-6">
+					<div class="card border p-2 text-center h-100 theme-card position-relative" style="cursor: pointer; border-radius: 10px;" onclick="chooseTheme('Tally')">
+						<div class="border rounded p-3 mb-2 bg-light d-flex flex-column align-items-center justify-content-center" style="min-height: 120px;">
+							<i class="bi bi-table fs-1 text-dark"></i>
+							<small class="text-muted mt-1" style="font-size: 11px;">Tally Compact</small>
+						</div>
+						<div class="fw-bold small">Advanced GST (Tally)</div>
+						<button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2 py-1" style="font-size: 11px;">Use Theme</button>
+					</div>
+				</div>
 
-						<div class="dashboard-icon">
+				<!-- Theme 4: Advanced GST -->
+				<div class="col-md-2 col-sm-4 col-6">
+					<div class="card border p-2 text-center h-100 theme-card position-relative" style="cursor: pointer; border-radius: 10px;" onclick="chooseTheme('Advanced')">
+						<div class="border rounded p-3 mb-2 bg-light d-flex flex-column align-items-center justify-content-center" style="min-height: 120px;">
+							<i class="bi bi-file-earmark-spreadsheet fs-1 text-success"></i>
+							<small class="text-muted mt-1" style="font-size: 11px;">Tax Columns</small>
+						</div>
+						<div class="fw-bold small">Advanced GST</div>
+						<button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2 py-1" style="font-size: 11px;">Use Theme</button>
+					</div>
+				</div>
 
+				<!-- Theme 5: Billbook Standard -->
+				<div class="col-md-2 col-sm-4 col-6">
+					<div class="card border p-2 text-center h-100 theme-card position-relative" style="cursor: pointer; border-radius: 10px;" onclick="chooseTheme('Standard')">
+						<div class="border rounded p-3 mb-2 bg-light d-flex flex-column align-items-center justify-content-center" style="min-height: 120px;">
+							<i class="bi bi-receipt-cutoff fs-1 text-warning"></i>
+							<small class="text-muted mt-1" style="font-size: 11px;">Standard Modern</small>
+						</div>
+						<div class="fw-bold small">Billbook</div>
+						<button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2 py-1" style="font-size: 11px;">Use Theme</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Setup Checklist Widget (For New / Onboarding Users) -->
+		<div id="onboardingCard" class="card border-0 p-4 mb-4 shadow-sm" style="display: none; border-radius: 14px; background: #ffffff; border-left: 5px solid #4f46e5 !important;">
+			<div class="d-flex justify-content-between align-items-center mb-3">
+				<div>
+					<h5 class="fw-bold mb-1 text-dark"><i class="bi bi-rocket-takeoff-fill text-primary me-2"></i> Quick Setup Checklist</h5>
+					<p class="text-muted small mb-0">Follow these 3 easy steps to prepare your store and generate professional tax invoices.</p>
+				</div>
+				<span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill" id="setupProgressBadge">Step 1 of 3</span>
+			</div>
+
+			<div class="row g-3 mt-1">
+				<div class="col-md-4">
+					<div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between" id="step1Box" style="background: #f8fafc;">
+						<div>
+							<div class="d-flex align-items-center gap-2 mb-2">
+								<span id="step1Icon" class="badge bg-secondary rounded-circle p-2"><i class="bi bi-buildings"></i></span>
+								<strong class="text-dark">1. Company Profile</strong>
+							</div>
+							<p class="text-muted small mb-3">Add shop name, GSTIN, address & bank details for bill print header.</p>
+						</div>
+						<div id="step1Action">
+							<a th:href="@{/add_company}" class="btn btn-sm btn-primary w-100"><i class="bi bi-gear-fill me-1"></i> Setup Business</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between" id="step2Box" style="background: #f8fafc;">
+						<div>
+							<div class="d-flex align-items-center gap-2 mb-2">
+								<span id="step2Icon" class="badge bg-secondary rounded-circle p-2"><i class="bi bi-box-seam"></i></span>
+								<strong class="text-dark">2. Add Products & Stock</strong>
+							</div>
+							<p class="text-muted small mb-3">Enter your store inventory, selling price, cost price & starting stock.</p>
+						</div>
+						<div id="step2Action">
+							<a th:href="@{/products/add}" class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-plus-lg me-1"></i> Add First Item</a>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-md-4">
+					<div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between" id="step3Box" style="background: #f8fafc;">
+						<div>
+							<div class="d-flex align-items-center gap-2 mb-2">
+								<span id="step3Icon" class="badge bg-secondary rounded-circle p-2"><i class="bi bi-receipt"></i></span>
+								<strong class="text-dark">3. Create Tax Invoice</strong>
+							</div>
+							<p class="text-muted small mb-3">Generate your first GST bill with automatic stock deduction & PDF.</p>
+						</div>
+						<div id="step3Action">
+							<a th:href="@{/invoice/create}" class="btn btn-sm btn-outline-primary w-100"><i class="bi bi-plus-circle me-1"></i> Create Bill</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Top Metric Cards Grid (myBillBook Style) -->
+		<div class="row g-4 mb-4">
+
+			<div class="col-xl-3 col-sm-6">
+				<div class="dashboard-card h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<div class="dashboard-title mb-1">To Collect (उधारी)</div>
+							<div class="dashboard-value text-danger" id="metricToCollect">₹0.00</div>
+						</div>
+						<div class="dashboard-icon bg-light-danger" style="background-color: #fef2f2; color: #ef4444;">
+							<i class="bi bi-arrow-down-left-circle"></i>
+						</div>
+					</div>
+					<div class="text-muted small mt-2">
+						<i class="bi bi-clock-history text-danger me-1"></i> Pending unpaid dues
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-3 col-sm-6">
+				<div class="dashboard-card h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<div class="dashboard-title mb-1">Stock Value</div>
+							<div class="dashboard-value text-success" id="metricStockValue">₹0.00</div>
+						</div>
+						<div class="dashboard-icon bg-light-success">
+							<i class="bi bi-boxes"></i>
+						</div>
+					</div>
+					<div class="text-muted small mt-2" id="metricStockSubtext">
+						<i class="bi bi-shield-check text-success me-1"></i> Inventory worth
+					</div>
+				</div>
+			</div>
+
+			<div class="col-xl-3 col-sm-6">
+				<div class="dashboard-card h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<div class="dashboard-title mb-1">Net Revenue</div>
+							<div class="dashboard-value text-primary" id="metricRevenue">₹0.00</div>
+						</div>
+						<div class="dashboard-icon bg-light-primary">
 							<i class="bi bi-currency-rupee"></i>
-
 						</div>
-
-						<div class="dashboard-value">₹0</div>
-
-						<div class="dashboard-title">Total Revenue</div>
-
 					</div>
-
+					<div class="text-muted small mt-2" id="metricRevenueSubtext">
+						<i class="bi bi-check-circle-fill text-success me-1"></i> Paid collections
+					</div>
 				</div>
+			</div>
 
-				<div class="col-lg-3">
-
-					<div class="dashboard-card">
-
-						<div class="dashboard-icon">
-
+			<div class="col-xl-3 col-sm-6">
+				<div class="dashboard-card h-100">
+					<div class="d-flex justify-content-between align-items-start">
+						<div>
+							<div class="dashboard-title mb-1">Total Invoices</div>
+							<div class="dashboard-value" id="metricInvoices">0</div>
+						</div>
+						<div class="dashboard-icon bg-light-info">
 							<i class="bi bi-receipt"></i>
-
 						</div>
-
-						<div class="dashboard-value">0</div>
-
-						<div class="dashboard-title">Total Invoices</div>
-
 					</div>
-
-				</div>
-
-				<div class="col-lg-3">
-
-					<div class="dashboard-card">
-
-						<div class="dashboard-icon">
-
-							<i class="bi bi-people"></i>
-
-						</div>
-
-						<div class="dashboard-value">0</div>
-
-						<div class="dashboard-title">Customers</div>
-
+					<div class="text-muted small mt-2">
+						<i class="bi bi-file-earmark-text text-primary me-1"></i> Lifetime generated
 					</div>
-
 				</div>
-
-				<div class="col-lg-3">
-
-					<div class="dashboard-card">
-
-						<div class="dashboard-icon">
-
-							<i class="bi bi-box-seam"></i>
-
-						</div>
-
-						<div class="dashboard-value">0</div>
-
-						<div class="dashboard-title">Products</div>
-
-					</div>
-
-				</div>
-
 			</div>
 
 		</div>
 
+		<!-- Action Hero Card -->
+		<div class="card border-0 p-4 mb-4" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: #ffffff; border-radius: 14px; box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25);">
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+				<div>
+					<h4 class="fw-bold mb-1">Create Tax Invoices in Seconds</h4>
+					<p class="mb-0 text-white-50 small">Add line items, calculate GST automatically, and download instant client-ready PDF invoices.</p>
+				</div>
+				<div class="d-flex gap-2">
+					<a th:href="@{/invoice/create}" class="btn btn-light fw-semibold text-primary px-3 py-2 shadow-sm">
+						<i class="bi bi-plus-circle me-1"></i> New Invoice
+					</a>
+					<a th:href="@{/customers/add}" class="btn btn-outline-light px-3 py-2">
+						<i class="bi bi-person-plus me-1"></i> Add Customer
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- Recent Invoices Table Card -->
+		<div class="card border-0 shadow-sm p-4" style="border-radius: 14px;">
+			<div class="d-flex justify-content-between align-items-center mb-3">
+				<div>
+					<h5 class="fw-bold mb-0">Recent Invoices</h5>
+					<small class="text-muted">Latest billing transactions created in your organization</small>
+				</div>
+				<a th:href="@{/invoice}" class="btn btn-sm btn-outline-primary px-3">View All Invoices <i class="bi bi-arrow-right ms-1"></i></a>
+			</div>
+			
+			<div class="table-responsive">
+				<table class="table align-middle">
+					<thead>
+						<tr>
+							<th>Invoice #</th>
+							<th>Customer</th>
+							<th>Date</th>
+							<th>Total Amount</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody id="recentInvoicesBody">
+						<tr>
+							<td colspan="6" class="text-center py-4 text-muted">Loading recent invoices...</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
 	</div>
 
-</body>
+	<th:block layout:fragment="page-scripts">
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			fetchDashboardMetrics();
+			fetchRecentInvoices();
+		});
 
+		function chooseTheme(themeName) {
+			Swal.fire({
+				icon: 'success',
+				title: `${themeName} Theme Selected!`,
+				text: `Your GST Invoices will now be printed and previewed in ${themeName} template style.`,
+				timer: 2000,
+				showConfirmButton: false
+			});
+			localStorage.setItem('selectedInvoiceTheme', themeName);
+		}
+
+		function fetchDashboardMetrics() {
+			fetch('/api/v1/dashboard')
+				.then(response => response.json())
+				.then(data => {
+					if (data && (data.success === "true" || data.status === "200")) {
+						const metrics = data.data;
+						if (metrics) {
+							const netRevenue = parseFloat(metrics.totalRevenue || 0);
+							const grossRevenue = parseFloat(metrics.grossRevenue || 0);
+							const totalRefunds = parseFloat(metrics.totalRefunds || 0);
+							const toCollect = parseFloat(metrics.toCollectAmount || 0);
+							const stockVal = parseFloat(metrics.stockValue || 0);
+
+							document.getElementById("metricRevenue").textContent = "₹" + netRevenue.toLocaleString('en-IN', {minimumFractionDigits: 2});
+							document.getElementById("metricToCollect").textContent = "₹" + toCollect.toLocaleString('en-IN', {minimumFractionDigits: 2});
+							document.getElementById("metricStockValue").textContent = "₹" + stockVal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+							const stockSubtext = document.getElementById("metricStockSubtext");
+							if (metrics.lowStockCount && metrics.lowStockCount > 0) {
+								stockSubtext.innerHTML = `<span class="badge bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>${metrics.lowStockCount} items low stock</span>`;
+							} else {
+								stockSubtext.innerHTML = `<i class="bi bi-shield-check text-success me-1"></i> Inventory worth`;
+							}
+							
+							const subtextEl = document.getElementById("metricRevenueSubtext");
+							if (totalRefunds > 0) {
+								subtextEl.innerHTML = `<span class="text-danger fw-semibold">-₹${totalRefunds.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span> refunded`;
+							} else {
+								subtextEl.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> Paid collections`;
+							}
+
+							document.getElementById("metricInvoices").textContent = metrics.totalInvoices || 0;
+
+							// Render Onboarding Checklist
+							updateOnboardingWidget(metrics);
+						}
+					}
+				})
+				.catch(error => console.error('Error fetching dashboard metrics:', error));
+		}
+
+		function fetchRecentInvoices() {
+			fetch('/api/v1/invoices')
+				.then(res => res.json())
+				.then(data => {
+					const tbody = document.getElementById("recentInvoicesBody");
+					if (data && data.success === 'true' && Array.isArray(data.data) && data.data.length > 0) {
+						tbody.innerHTML = "";
+						const recent = data.data.slice(0, 5);
+						recent.forEach(inv => {
+							const tr = document.createElement("tr");
+							let badgeClass = "bg-secondary";
+							if (inv.status === 'Paid') badgeClass = "bg-success";
+							else if (inv.status === 'Partial') badgeClass = "bg-warning text-dark";
+							else if (inv.status === 'Unpaid') badgeClass = "bg-danger";
+
+							tr.innerHTML = `
+								<td><strong><a href="/api/v1/invoices/${inv.id}/pdf" target="_blank" class="text-primary text-decoration-none">${inv.invoiceNumber}</a></strong></td>
+								<td>${inv.customerName || 'N/A'}</td>
+								<td>${inv.invoiceDate || 'N/A'}</td>
+								<td><strong>₹${parseFloat(inv.totalAmount || 0).toFixed(2)}</strong></td>
+								<td><span class="badge ${badgeClass} px-2 py-1">${inv.status}</span></td>
+								<td>
+									<a href="/api/v1/invoices/${inv.id}/pdf" target="_blank" class="btn btn-sm btn-outline-primary" title="View PDF">
+										<i class="bi bi-file-earmark-pdf"></i> PDF
+									</a>
+								</td>
+							`;
+							tbody.appendChild(tr);
+						});
+					} else {
+						tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No invoices generated yet. Click "New Invoice" above to create your first invoice!</td></tr>`;
+					}
+				})
+				.catch(err => {
+					document.getElementById("recentInvoicesBody").innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted">Unable to load recent invoices.</td></tr>`;
+				});
+		}
+
+		function updateOnboardingWidget(metrics) {
+			const hasCompany = !!metrics.hasCompany;
+			const hasProducts = (metrics.totalProducts || 0) > 0;
+			const hasInvoices = (metrics.totalInvoices || 0) > 0;
+
+			// If user has already completed all 3 steps, keep dashboard clean or hide setup
+			const card = document.getElementById("onboardingCard");
+			if (hasCompany && hasProducts && hasInvoices) {
+				card.style.display = "none";
+				return;
+			}
+
+			card.style.display = "block";
+
+			// Step 1: Company Profile
+			const step1Box = document.getElementById("step1Box");
+			const step1Icon = document.getElementById("step1Icon");
+			const step1Action = document.getElementById("step1Action");
+			if (hasCompany) {
+				step1Box.style.background = "#f0fdf4";
+				step1Box.style.borderColor = "#86efac";
+				step1Icon.className = "badge bg-success rounded-circle p-2";
+				step1Icon.innerHTML = `<i class="bi bi-check-lg"></i>`;
+				step1Action.innerHTML = `<span class="badge bg-success-subtle text-success py-2 w-100"><i class="bi bi-check2-circle me-1"></i> Configured (${metrics.companyName || 'Active'})</span>`;
+			} else {
+				step1Box.style.background = "#eff6ff";
+				step1Box.style.borderColor = "#93c5fd";
+				step1Icon.className = "badge bg-primary rounded-circle p-2";
+				step1Icon.innerHTML = `<i class="bi bi-buildings"></i>`;
+				step1Action.innerHTML = `<a href="/add_company" class="btn btn-sm btn-primary w-100 fw-semibold"><i class="bi bi-arrow-right-circle me-1"></i> Setup Business</a>`;
+			}
+
+			// Step 2: Products
+			const step2Box = document.getElementById("step2Box");
+			const step2Icon = document.getElementById("step2Icon");
+			const step2Action = document.getElementById("step2Action");
+			if (hasProducts) {
+				step2Box.style.background = "#f0fdf4";
+				step2Box.style.borderColor = "#86efac";
+				step2Icon.className = "badge bg-success rounded-circle p-2";
+				step2Icon.innerHTML = `<i class="bi bi-check-lg"></i>`;
+				step2Action.innerHTML = `<span class="badge bg-success-subtle text-success py-2 w-100"><i class="bi bi-check2-circle me-1"></i> ${metrics.totalProducts} Items in Catalog</span>`;
+			} else {
+				step2Box.style.background = hasCompany ? "#eff6ff" : "#f8fafc";
+				step2Box.style.borderColor = hasCompany ? "#93c5fd" : "#e2e8f0";
+				step2Icon.className = hasCompany ? "badge bg-primary rounded-circle p-2" : "badge bg-secondary rounded-circle p-2";
+				step2Icon.innerHTML = `<i class="bi bi-box-seam"></i>`;
+				step2Action.innerHTML = `<a href="/products/add" class="btn btn-sm ${hasCompany ? 'btn-primary fw-semibold' : 'btn-outline-secondary'} w-100"><i class="bi bi-plus-lg me-1"></i> Add Products</a>`;
+			}
+
+			// Step 3: Invoices
+			const step3Box = document.getElementById("step3Box");
+			const step3Icon = document.getElementById("step3Icon");
+			const step3Action = document.getElementById("step3Action");
+			if (hasInvoices) {
+				step3Box.style.background = "#f0fdf4";
+				step3Box.style.borderColor = "#86efac";
+				step3Icon.className = "badge bg-success rounded-circle p-2";
+				step3Icon.innerHTML = `<i class="bi bi-check-lg"></i>`;
+				step3Action.innerHTML = `<span class="badge bg-success-subtle text-success py-2 w-100"><i class="bi bi-check2-circle me-1"></i> ${metrics.totalInvoices} Invoices Created</span>`;
+			} else {
+				const canInvoice = hasCompany && hasProducts;
+				step3Box.style.background = canInvoice ? "#eff6ff" : "#f8fafc";
+				step3Box.style.borderColor = canInvoice ? "#93c5fd" : "#e2e8f0";
+				step3Icon.className = canInvoice ? "badge bg-primary rounded-circle p-2" : "badge bg-secondary rounded-circle p-2";
+				step3Icon.innerHTML = `<i class="bi bi-receipt"></i>`;
+				step3Action.innerHTML = `<a href="/invoice/create" class="btn btn-sm ${canInvoice ? 'btn-primary fw-semibold' : 'btn-outline-secondary'} w-100"><i class="bi bi-plus-circle me-1"></i> Create Bill</a>`;
+			}
+
+			// Calculate progress
+			let done = 0;
+			if (hasCompany) done++;
+			if (hasProducts) done++;
+			if (hasInvoices) done++;
+			document.getElementById("setupProgressBadge").textContent = `${done} of 3 Completed`;
+		}
+	</script>
+	</th:block>
+</body>
 </html>

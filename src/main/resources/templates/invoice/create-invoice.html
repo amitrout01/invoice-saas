@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Create New Invoice</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Create Invoice','Invoices / New')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Missing Company Profile Notice (Invoice Guard) -->
+			<div id="missingCompanyBanner" class="alert alert-warning border-0 shadow-sm p-4 mb-4" style="display: none; border-radius: 12px; background: #fffbeb; border-left: 5px solid #f59e0b !important;">
+				<div class="d-flex align-items-start gap-3">
+					<div class="p-2 bg-warning bg-opacity-25 text-warning rounded-circle">
+						<i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+					</div>
+					<div class="flex-grow-1">
+						<h5 class="fw-bold mb-1 text-dark">Business Profile Incomplete</h5>
+						<p class="text-muted mb-2 small">Your invoices require your store or company name, address, GSTIN, and bank details on the printed header. Invoices generated without business details may look incomplete to customers.</p>
+						<a th:href="@{/add_company}" class="btn btn-sm btn-warning text-dark fw-semibold px-3">
+							<i class="bi bi-buildings me-1"></i> Setup Company Details First
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<div class="form-card">
+
+				<div id="invoiceAlert" style="display:none; padding: 12px; margin-bottom: 20px; border-radius: 6px; text-align: center; font-weight: 500;"></div>
+
+				<form id="invoiceCreateForm">
+
+					<!-- Invoice Header (myBillBook Compact Alignment: Bill To Left, Invoice Details Right) -->
+					<div class="row g-3 mb-3">
+						<div class="col-md-6">
+							<div class="voucher-party-card h-100">
+								<label class="form-label fw-bold text-primary mb-1 d-flex justify-content-between align-items-center">
+									<span><i class="bi bi-person-circle me-1"></i> Bill To (Customer) *</span>
+									<a th:href="@{/customers/add}" target="_blank" class="text-decoration-none small fw-normal text-primary">+ Add New Party</a>
+								</label>
+								<select id="customerId" name="customerId" class="form-select mb-1" required>
+									<option value="">-- Choose Customer --</option>
+								</select>
+								<small class="text-muted d-block" id="selectedCustomerInfo">Select customer to auto-fill GST and billing address.</small>
+							</div>
+						</div>
+
+						<div class="col-md-6">
+							<div class="voucher-meta-box h-100">
+								<h6 class="fw-bold text-dark mb-2 small text-uppercase" style="letter-spacing: 0.5px;"><i class="bi bi-file-earmark-text me-1"></i> Invoice Details</h6>
+								<div class="row g-2">
+									<div class="col-md-6">
+										<label class="form-label small">Invoice Date *</label>
+										<input type="date" id="invoiceDate" name="invoiceDate" class="form-control form-control-sm" required>
+									</div>
+									<div class="col-md-6">
+										<label class="form-label small">Due Date *</label>
+										<input type="date" id="dueDate" name="dueDate" class="form-control form-control-sm" required>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Line Items Table Header & Barcode Scanner -->
+					<div class="row align-items-center mt-4 mb-3">
+						<div class="col-md-5">
+							<h2 class="mb-0">Invoice Items</h2>
+						</div>
+						<div class="col-md-5">
+							<div class="input-group input-group-sm">
+								<span class="input-group-text bg-light text-primary"><i class="bi bi-upc-scan"></i> Barcode / SKU Scan:</span>
+								<input type="text" id="barcodeQuickScan" class="form-control" placeholder="Scan barcode or type SKU and press Enter..." autofocus>
+							</div>
+						</div>
+						<div class="col-md-2 text-end">
+							<button type="button" class="btn btn-sm btn-outline-primary" onclick="addLineItemRow()">
+								<i class="bi bi-plus-lg"></i> Add Row
+							</button>
+						</div>
+					</div>
+
+					<div class="table-responsive">
+						<table class="table table-bordered">
+							<thead class="table-light">
+								<tr>
+									<th style="width: 25%;">Product / Service</th>
+									<th style="width: 25%;">Description</th>
+									<th style="width: 12%;">Qty</th>
+									<th style="width: 15%;">Unit Price (₹)</th>
+									<th style="width: 12%;">GST %</th>
+									<th style="width: 15%;">Amount (₹)</th>
+									<th style="width: 5%;"></th>
+								</tr>
+							</thead>
+							<tbody id="lineItemsBody">
+								<!-- Populated dynamically -->
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Calculation & Summary -->
+					<div class="row justify-content-end mt-4">
+						<div class="col-md-5">
+							<div class="card p-3 bg-light border-0">
+								<div class="d-flex justify-content-between mb-2">
+									<span>Subtotal:</span>
+									<span id="subTotalDisplay">₹0.00</span>
+								</div>
+								<div class="d-flex justify-content-between mb-2">
+									<span>Total GST:</span>
+									<span id="taxTotalDisplay">₹0.00</span>
+								</div>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<span>Discount (₹):</span>
+									<input type="number" id="discountAmount" value="0" min="0" step="0.01" style="width: 120px; text-align: right;" oninput="recalculateTotals()">
+								</div>
+								<hr>
+								<div class="d-flex justify-content-between mb-2 fs-5 fw-bold">
+									<span>Grand Total:</span>
+									<span id="grandTotalDisplay" class="text-primary">₹0.00</span>
+								</div>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<span>Paid Amount (₹):</span>
+									<input type="number" id="paidAmount" value="0" min="0" step="0.01" style="width: 120px; text-align: right;" oninput="recalculateTotals()">
+								</div>
+								<div class="d-flex justify-content-between text-danger fw-semibold">
+									<span>Balance Due:</span>
+									<span id="balanceDueDisplay">₹0.00</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-group mt-3">
+						<label>Notes / Terms</label>
+						<textarea rows="3" id="notes" name="notes" placeholder="e.g. Thanks for your business. Payment due in 15 days."></textarea>
+					</div>
+
+					<!-- Action Buttons -->
+					<div class="form-actions d-flex gap-3 mt-4">
+						<a th:href="@{/invoice}" class="btn btn-secondary">Cancel</a>
+						<button type="submit" id="saveInvoiceBtn" class="btn btn-primary btn-lg">
+							<i class="bi bi-check2-circle"></i> Generate Invoice
+						</button>
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let customerList = [];
+		let productCatalog = [];
+		let lineItemCounter = 0;
+		let isCompanyConfigured = true;
+
+		document.addEventListener("DOMContentLoaded", function() {
+			// Set default dates
+			const today = new Date().toISOString().split('T')[0];
+			document.getElementById("invoiceDate").value = today;
+
+			const next15Days = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+			document.getElementById("dueDate").value = next15Days;
+
+			// Load customers and products
+			Promise.all([
+				fetch('/api/v1/customers').then(r => r.json()),
+				fetch('/api/v1/products').then(r => r.json()),
+				fetch('/api/v1/company').then(r => r.json()).catch(() => null)
+			]).then(([custData, prodData, compData]) => {
+				const banner = document.getElementById("missingCompanyBanner");
+				const saveBtn = document.getElementById("saveInvoiceBtn");
+
+				if (compData && (compData.success === 'true' || compData.status === '200') && compData.data) {
+					isCompanyConfigured = true;
+					banner.style.display = "none";
+					saveBtn.disabled = false;
+				} else {
+					isCompanyConfigured = false;
+					banner.style.display = "block";
+					saveBtn.disabled = true;
+					saveBtn.className = "btn btn-secondary btn-lg";
+					saveBtn.title = "Please setup company profile first";
+					saveBtn.innerHTML = `<i class="bi bi-lock-fill me-1"></i> Setup Company to Unlock Billing`;
+				}
+
+				if (custData && custData.success === 'true') {
+					customerList = custData.data;
+					populateCustomerDropdown();
+				}
+				if (prodData && prodData.success === 'true') {
+					productCatalog = prodData.data;
+				}
+				// Add initial line item
+				addLineItemRow();
+
+				// Barcode & SKU Quick Scan Listener
+				const barcodeInput = document.getElementById("barcodeQuickScan");
+				if (barcodeInput) {
+					barcodeInput.addEventListener("keydown", function(e) {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							handleBarcodeScan(this.value.trim());
+							this.value = "";
+						}
+					});
+				}
+			});
+
+			document.getElementById("invoiceCreateForm").addEventListener("submit", function(e) {
+				e.preventDefault();
+				submitInvoice();
+			});
+		});
+
+		function handleBarcodeScan(scannedCode) {
+			if (!scannedCode) return;
+			const matched = productCatalog.find(p => 
+				(p.sku && p.sku.toLowerCase() === scannedCode.toLowerCase()) || 
+				(p.productName && p.productName.toLowerCase() === scannedCode.toLowerCase())
+			);
+
+			if (!matched) {
+				Swal.fire({
+					icon: 'warning',
+					title: 'Item Not Found',
+					text: `No product found matching SKU or barcode: "${scannedCode}"`,
+					timer: 2000,
+					showConfirmButton: false
+				});
+				return;
+			}
+
+			// Check if item already exists in line items table, then increment qty
+			const rows = document.querySelectorAll("#lineItemsBody tr");
+			let existingRow = null;
+			rows.forEach(r => {
+				const picker = r.querySelector(".product-picker");
+				if (picker && picker.value == matched.id) {
+					existingRow = r;
+				}
+			});
+
+			if (existingRow) {
+				const qtyInput = existingRow.querySelector(".item-qty");
+				qtyInput.value = parseInt(qtyInput.value || 1) + 1;
+				recalculateTotals();
+				Swal.fire({
+					icon: 'success',
+					title: 'Quantity Incremented',
+					text: `${matched.productName} qty increased to ${qtyInput.value}`,
+					timer: 1200,
+					showConfirmButton: false
+				});
+			} else {
+				// Add new row and select matched product
+				lineItemCounter++;
+				const tbody = document.getElementById("lineItemsBody");
+				const tr = document.createElement("tr");
+				tr.id = `row-${lineItemCounter}`;
+
+				let productOptions = '<option value="">-- Manual / Custom Item --</option>';
+				productCatalog.forEach(p => {
+					const isSelected = p.id === matched.id ? 'selected' : '';
+					productOptions += `<option value="${p.id}" data-price="${p.sellingPrice || 0}" data-gst="${p.gstPercentage || 0}" data-discount="${p.discountPercentage || 0}" data-desc="${p.productName || ''}" ${isSelected}>${p.productName} (₹${p.sellingPrice})</option>`;
+				});
+
+				tr.innerHTML = `
+					<td>
+						<select class="form-select product-picker" onchange="onProductSelect(${lineItemCounter}, this)">
+							${productOptions}
+						</select>
+					</td>
+					<td>
+						<input type="text" class="form-control item-desc" value="${matched.productName || ''}" required>
+					</td>
+					<td>
+						<input type="number" class="form-control item-qty" value="1" min="1" oninput="recalculateTotals()" required>
+					</td>
+					<td>
+						<input type="number" step="0.01" class="form-control item-price" value="${parseFloat(matched.sellingPrice || 0).toFixed(2)}" min="0" oninput="recalculateTotals()" required>
+					</td>
+					<td>
+						<select class="form-select item-gst" onchange="recalculateTotals()">
+							<option value="0" ${matched.gstPercentage == 0 ? 'selected' : ''}>0%</option>
+							<option value="5" ${matched.gstPercentage == 5 ? 'selected' : ''}>5%</option>
+							<option value="12" ${matched.gstPercentage == 12 ? 'selected' : ''}>12%</option>
+							<option value="18" ${matched.gstPercentage == 18 ? 'selected' : ''}>18%</option>
+							<option value="28" ${matched.gstPercentage == 28 ? 'selected' : ''}>28%</option>
+						</select>
+					</td>
+					<td>
+						<input type="text" class="form-control item-total" value="0.00" readonly>
+					</td>
+					<td>
+						<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLineItemRow(${lineItemCounter})">
+							<i class="bi bi-trash"></i>
+						</button>
+					</td>
+				`;
+				tbody.appendChild(tr);
+				recalculateTotals();
+
+				Swal.fire({
+					icon: 'success',
+					title: 'Scanned & Added',
+					text: `${matched.productName} added to bill`,
+					timer: 1200,
+					showConfirmButton: false
+				});
+			}
+		}
+
+		function populateCustomerDropdown() {
+			const select = document.getElementById("customerId");
+			customerList.forEach(c => {
+				const opt = document.createElement("option");
+				opt.value = c.id;
+				opt.textContent = `${c.customerName} (${c.email || c.mobile || 'No contact'})`;
+				select.appendChild(opt);
+			});
+		}
+
+		function addLineItemRow() {
+			lineItemCounter++;
+			const tbody = document.getElementById("lineItemsBody");
+			const tr = document.createElement("tr");
+			tr.id = `row-${lineItemCounter}`;
+
+			let productOptions = '<option value="">-- Manual / Custom Item --</option>';
+			productCatalog.forEach(p => {
+				productOptions += `<option value="${p.id}" data-price="${p.sellingPrice || 0}" data-gst="${p.gstPercentage || 0}" data-discount="${p.discountPercentage || 0}" data-desc="${p.productName || ''}">${p.productName} (₹${p.sellingPrice})</option>`;
+			});
+
+			tr.innerHTML = `
+				<td>
+					<select class="form-select product-picker" onchange="onProductSelect(${lineItemCounter}, this)">
+						${productOptions}
+					</select>
+				</td>
+				<td>
+					<input type="text" class="form-control item-desc" placeholder="Item description" required>
+				</td>
+				<td>
+					<input type="number" class="form-control item-qty" value="1" min="1" oninput="recalculateTotals()" required>
+				</td>
+				<td>
+					<input type="number" step="0.01" class="form-control item-price" value="0.00" min="0" oninput="recalculateTotals()" required>
+				</td>
+				<td>
+					<select class="form-select item-gst" onchange="recalculateTotals()">
+						<option value="0">0%</option>
+						<option value="5">5%</option>
+						<option value="12">12%</option>
+						<option value="18" selected>18%</option>
+						<option value="28">28%</option>
+					</select>
+				</td>
+				<td class="align-middle fw-semibold text-end item-amount">
+					₹0.00
+				</td>
+				<td class="text-center align-middle">
+					<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLineItem(${lineItemCounter})">
+						<i class="bi bi-trash"></i>
+					</button>
+				</td>
+			`;
+
+			tbody.appendChild(tr);
+			recalculateTotals();
+		}
+
+		function removeLineItem(rowId) {
+			const tr = document.getElementById(`row-${rowId}`);
+			if (tr) {
+				tr.remove();
+				recalculateTotals();
+			}
+		}
+
+		function onProductSelect(rowId, selectElement) {
+			const tr = document.getElementById(`row-${rowId}`);
+			const selectedOpt = selectElement.options[selectElement.selectedIndex];
+			if (selectedOpt && selectedOpt.value) {
+				const price = selectedOpt.getAttribute('data-price');
+				const gst = selectedOpt.getAttribute('data-gst');
+				const desc = selectedOpt.getAttribute('data-desc');
+
+				tr.querySelector('.item-price').value = price;
+				tr.querySelector('.item-desc').value = desc;
+				if (gst) tr.querySelector('.item-gst').value = gst;
+
+				// Auto-apply Product Discount if defined
+				updateAutoDiscount();
+			}
+			recalculateTotals();
+		}
+
+		function updateAutoDiscount() {
+			let totalItemDiscount = 0;
+			const rows = document.querySelectorAll("#lineItemsBody tr");
+			rows.forEach(tr => {
+				const picker = tr.querySelector('.product-picker');
+				if (picker && picker.selectedIndex >= 0) {
+					const opt = picker.options[picker.selectedIndex];
+					if (opt && opt.value) {
+						const discPct = parseFloat(opt.getAttribute('data-discount')) || 0;
+						if (discPct > 0) {
+							const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+							const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+							totalItemDiscount += (qty * price * discPct) / 100;
+						}
+					}
+				}
+			});
+			if (totalItemDiscount > 0) {
+				document.getElementById("discountAmount").value = totalItemDiscount.toFixed(2);
+			}
+		}
+
+		function recalculateTotals() {
+			let subtotal = 0;
+			let taxTotal = 0;
+
+			const rows = document.querySelectorAll("#lineItemsBody tr");
+			rows.forEach(tr => {
+				const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+				const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+				const gst = parseFloat(tr.querySelector('.item-gst').value) || 0;
+
+				const lineBase = qty * price;
+				const lineTax = lineBase * (gst / 100);
+				const lineTotal = lineBase + lineTax;
+
+				tr.querySelector('.item-amount').textContent = `₹${lineTotal.toFixed(2)}`;
+
+				subtotal += lineBase;
+				taxTotal += lineTax;
+			});
+
+			const discount = parseFloat(document.getElementById("discountAmount").value) || 0;
+			const grandTotal = Math.max(0, (subtotal + taxTotal) - discount);
+			const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+			const balance = Math.max(0, grandTotal - paid);
+
+			document.getElementById("subTotalDisplay").textContent = `₹${subtotal.toFixed(2)}`;
+			document.getElementById("taxTotalDisplay").textContent = `₹${taxTotal.toFixed(2)}`;
+			document.getElementById("grandTotalDisplay").textContent = `₹${grandTotal.toFixed(2)}`;
+			document.getElementById("balanceDueDisplay").textContent = `₹${balance.toFixed(2)}`;
+		}
+
+		function submitInvoice() {
+			if (!isCompanyConfigured) {
+				Swal.fire({
+					icon: 'warning',
+					title: 'Company Setup Required',
+					text: 'You cannot generate invoices without registering your business profile. Please configure your Company Details first.',
+					showCancelButton: true,
+					confirmButtonText: '<i class="bi bi-buildings me-1"></i> Setup Company Now',
+					confirmButtonColor: '#2563eb'
+				}).then((result) => {
+					if (result.isConfirmed) {
+						window.location.href = '/add_company';
+					}
+				});
+				return;
+			}
+			const rows = document.querySelectorAll("#lineItemsBody tr");
+			if (rows.length === 0) {
+				alert("Please add at least one line item!");
+				return;
+			}
+
+			const items = [];
+			rows.forEach(tr => {
+				const productSelect = tr.querySelector('.product-picker');
+				const prodId = productSelect.value ? parseInt(productSelect.value) : null;
+				items.push({
+					productId: prodId,
+					description: tr.querySelector('.item-desc').value,
+					quantity: parseInt(tr.querySelector('.item-qty').value) || 1,
+					unitPrice: parseFloat(tr.querySelector('.item-price').value) || 0,
+					gstPercentage: parseFloat(tr.querySelector('.item-gst').value) || 0
+				});
+			});
+
+			const btn = document.getElementById("saveInvoiceBtn");
+			const alertBox = document.getElementById("invoiceAlert");
+			btn.disabled = true;
+			btn.innerText = "Generating Invoice...";
+
+			const payload = {
+				customerId: parseInt(document.getElementById("customerId").value),
+				invoiceDate: document.getElementById("invoiceDate").value,
+				dueDate: document.getElementById("dueDate").value,
+				discountAmount: parseFloat(document.getElementById("discountAmount").value) || 0,
+				paidAmount: parseFloat(document.getElementById("paidAmount").value) || 0,
+				notes: document.getElementById("notes").value,
+				items: items
+			};
+
+			fetch('/api/v1/invoices', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				btn.disabled = false;
+				btn.innerText = "Generate Invoice";
+
+				if (data && (data.success === 'true' || data.status === '201')) {
+					const inv = data.data;
+					const custName = inv.customerName || 'Customer';
+					const custPhone = (inv.customerMobile || '').replace(/\D/g, '');
+					const phone = custPhone.length === 10 ? '91' + custPhone : custPhone;
+					const pdfLink = `${window.location.origin}/api/v1/invoices/${inv.id}/pdf`;
+
+					let waText = `Namaste ${custName} ji! 🙏\n\nAapka bill generate ho gaya hai:\n📄 *Invoice No:* ${inv.invoiceNumber}\n💰 *Total Amount:* ₹${parseFloat(inv.totalAmount || 0).toFixed(2)}\n📥 *View/Download PDF:* ${pdfLink}\n\nDhanyawad!`;
+					const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(waText)}` : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+
+					Swal.fire({
+						icon: 'success',
+						title: 'Invoice Created Successfully!',
+						html: `
+							<div class="text-start p-3 bg-light rounded my-3">
+								<div class="d-flex justify-content-between mb-1">
+									<span class="text-muted">Invoice No:</span>
+									<strong class="text-primary">${inv.invoiceNumber}</strong>
+								</div>
+								<div class="d-flex justify-content-between mb-1">
+									<span class="text-muted">Customer:</span>
+									<strong>${custName}</strong>
+								</div>
+								<div class="d-flex justify-content-between mb-1">
+									<span class="text-muted">Grand Total:</span>
+									<strong class="text-success fs-5">₹${parseFloat(inv.totalAmount || 0).toFixed(2)}</strong>
+								</div>
+							</div>
+							<p class="small text-muted mb-0">Print invoice or share directly with customer on WhatsApp.</p>
+						`,
+						showCancelButton: true,
+						showDenyButton: true,
+						confirmButtonColor: '#2563eb',
+						denyButtonColor: '#22c55e',
+						cancelButtonColor: '#6c757d',
+						confirmButtonText: '<i class="bi bi-file-earmark-pdf me-1"></i> Print / PDF',
+						denyButtonText: '<i class="bi bi-whatsapp me-1"></i> Share WhatsApp',
+						cancelButtonText: 'Go to Invoices'
+					}).then((result) => {
+						if (result.isConfirmed) {
+							window.open(pdfLink, '_blank');
+							window.location.href = "/invoice";
+						} else if (result.isDenied) {
+							window.open(waUrl, '_blank');
+							window.location.href = "/invoice";
+						} else {
+							window.location.href = "/invoice";
+						}
+					});
+				} else {
+					throw new Error(data.message || "Failed to create invoice");
+				}
+			})
+			.catch(err => {
+				alertBox.style.display = "block";
+				alertBox.style.backgroundColor = "#f8d7da";
+				alertBox.style.color = "#721c24";
+				alertBox.innerText = err.message || "An error occurred while creating invoice";
+				btn.disabled = false;
+				btn.innerText = "Generate Invoice";
+			});
+		}
+	</script>
+	</th:block>
+</body>
+</html>

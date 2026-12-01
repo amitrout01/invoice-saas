@@ -29,4 +29,31 @@ public class ProductRestController {
         ApiResponse<List<ProductResponse>> response = productService.getAllProducts();
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductResponse>> getProductById(@PathVariable Long id) {
+        ApiResponse<ProductResponse> response = productService.getProductById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+        ApiResponse<ProductResponse> response = productService.updateProduct(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<ApiResponse<ProductResponse>> adjustStock(
+            @PathVariable Long id,
+            @RequestParam int delta,
+            @RequestParam(required = false, defaultValue = "Manual Adjustment") String reason) {
+        ApiResponse<ProductResponse> response = productService.adjustStock(id, delta, reason);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
+        ApiResponse<Void> response = productService.deleteProduct(id);
+        return ResponseEntity.ok(response);
+    }
 }

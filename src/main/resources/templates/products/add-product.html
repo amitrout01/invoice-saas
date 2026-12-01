@@ -2,312 +2,235 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
+<head>
+    <title>Product Details</title>
+</head>
 <body>
 
 	<div layout:fragment="content">
 
-		<div th:replace="~{fragments/page-header :: pageHeader('Add Product','Products / Add Product')}"></div>
+		<div th:replace="~{fragments/page-header :: pageHeader('Product Form','Products / Form')}"></div>
 
 		<div class="container-fluid">
 
-        <!-- Form Card -->
+        <div class="form-card">
 
-        <form class="product-form">
+            <div id="productAlert" style="display:none; padding: 12px; margin-bottom: 20px; border-radius: 6px; text-align: center; font-weight: 500;"></div>
 
-            <!-- Basic Information -->
+            <form id="productForm">
 
-            <section class="form-section">
-
-                <div class="section-title">
-
-                    <i class="fa-solid fa-circle-info"></i>
-
-                    <h2>Basic Information</h2>
-
-                </div>
-
-                <div class="basic-layout">
-
-                    <!-- Left -->
-
-                    <div class="basic-fields">
-
-                        <div class="form-grid">
-
-                            <div class="form-group">
-                                <label>SKU / Product Code *</label>
-                                <input type="text"
-                                    placeholder="Enter SKU code">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Product Name *</label>
-                                <input type="text"
-                                    placeholder="Enter product name">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Category *</label>
-
-                                <select>
-                                    <option>Select Category</option>
-                                    <option>Electronics</option>
-                                    <option>Furniture</option>
-                                    <option>Stationery</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Brand</label>
-                                <input type="text"
-                                    placeholder="Enter brand">
-                            </div>
-
-                            <div class="form-group">
-                                <label>Unit</label>
-
-                                <select>
-                                    <option>Select Unit</option>
-                                    <option>Pcs</option>
-                                    <option>Kg</option>
-                                    <option>Liter</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Product Type</label>
-
-                                <select>
-                                    <option>Goods</option>
-                                    <option>Service</option>
-                                </select>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <!-- Right Image Upload -->
-
-                    <div class="image-upload-card">
-
-                        <h3>Product Image</h3>
-
-                        <div class="upload-box">
-
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-
-                            <h4>Upload Product Image</h4>
-
-                            <p>Drag & Drop Image Here</p>
-
-                            <span>OR</span>
-
-                            <input type="file"
-                                id="productImage"
-                                hidden>
-
-                            <label for="productImage"
-                                class="browse-btn">
-
-                                Browse File
-
-                            </label>
-
-                            <small>
-                                JPG, PNG, WEBP (Max 2MB)
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- Pricing -->
-
-            <section class="form-section">
-
-                <div class="section-title green">
-
-                    <i class="fa-solid fa-indian-rupee-sign"></i>
-
-                    <h2>Pricing & Tax</h2>
-
-                </div>
-
-                <div class="form-grid four-column">
-
+                <!-- Basic Information -->
+                <h2>Basic Information</h2>
+                <div class="form-grid">
                     <div class="form-group">
-                        <label>Selling Price *</label>
-                        <input type="number"
-                            placeholder="0.00">
+                        <label>SKU / Product Code *</label>
+                        <input type="text" id="sku" name="sku" placeholder="e.g. PROD-001" required>
                     </div>
 
                     <div class="form-group">
-                        <label>Cost Price</label>
-                        <input type="number"
-                            placeholder="0.00">
+                        <label>Product Name *</label>
+                        <input type="text" id="productName" name="productName" placeholder="Enter product name" required>
                     </div>
 
                     <div class="form-group">
-                        <label>GST % *</label>
-
-                        <select>
-                            <option>0%</option>
-                            <option>5%</option>
-                            <option>12%</option>
-                            <option selected>18%</option>
-                            <option>28%</option>
+                        <label>Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Services">Services</option>
+                            <option value="Stationery">Stationery</option>
                         </select>
                     </div>
 
                     <div class="form-group">
+                        <label>Brand</label>
+                        <input type="text" id="brand" name="brand" placeholder="e.g. Dell / HP / Ambika">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="unit" name="unit">
+                            <option value="Pcs">Pcs</option>
+                            <option value="Kg">Kg</option>
+                            <option value="Liter">Liter</option>
+                            <option value="Hours">Hours</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Product Type</label>
+                        <select id="productType" name="productType">
+                            <option value="Goods">Goods</option>
+                            <option value="Service">Service</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pricing & Tax -->
+                <h2>Pricing & Tax</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Selling Price (₹) *</label>
+                        <input type="number" step="0.01" id="sellingPrice" name="sellingPrice" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cost Price (₹)</label>
+                        <input type="number" step="0.01" id="costPrice" name="costPrice" placeholder="0.00" value="0.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label>GST % *</label>
+                        <select id="gstPercentage" name="gstPercentage" required>
+                            <option value="0">0%</option>
+                            <option value="5">5%</option>
+                            <option value="12">12%</option>
+                            <option value="18" selected>18%</option>
+                            <option value="28">28%</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Default Discount % (छूट)</label>
+                        <input type="number" step="0.01" min="0" max="100" id="discountPercentage" name="discountPercentage" placeholder="0.00" value="0.00">
+                        <small class="text-muted">Auto-applied during Billing / Invoicing</small>
+                    </div>
+
+                    <div class="form-group">
                         <label>HSN / SAC Code</label>
-                        <input type="text"
-                            placeholder="Enter HSN">
+                        <input type="text" id="hsnCode" name="hsnCode" placeholder="e.g. 8471">
                     </div>
-
                 </div>
 
-            </section>
-
-            <!-- Inventory -->
-
-            <section class="form-section">
-
-                <div class="section-title orange">
-
-                    <i class="fa-solid fa-box"></i>
-
-                    <h2>Inventory Information</h2>
-
-                </div>
-
-                <div class="form-grid four-column">
-
+                <!-- Inventory -->
+                <h2>Inventory</h2>
+                <div class="form-grid">
                     <div class="form-group">
-                        <label>Opening Stock *</label>
-                        <input type="number" value="0">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Current Stock</label>
-                        <input type="number" value="0">
+                        <label>Opening Stock Qty *</label>
+                        <input type="number" id="openingStock" name="openingStock" value="10" required>
                     </div>
 
                     <div class="form-group">
                         <label>Reorder Level</label>
-                        <input type="number" value="0">
+                        <input type="number" id="reorderLevel" name="reorderLevel" value="2">
                     </div>
-
-                    <div class="form-group">
-
-                        <label>Track Inventory</label>
-
-                        <div class="switch-wrapper">
-
-                            <label class="switch">
-
-                                <input type="checkbox"
-                                    checked>
-
-                                <span class="slider"></span>
-
-                            </label>
-
-                            <span>Yes</span>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
-            </section>
-
-            <!-- Additional Information -->
-
-            <section class="form-section">
-
-                <div class="section-title blue">
-
-                    <i class="fa-solid fa-file-lines"></i>
-
-                    <h2>Additional Information</h2>
-
+                <div class="form-group mt-3">
+                    <label>Product Description</label>
+                    <textarea rows="3" id="description" name="description" placeholder="Brief details about the item"></textarea>
                 </div>
 
-                <div class="additional-grid">
-
-                    <div class="form-group">
-
-                        <label>
-                            Product Description
-                        </label>
-
-                        <textarea rows="5"
-                            placeholder="Enter product description"></textarea>
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label>
-                            Notes
-                        </label>
-
-                        <textarea rows="5"
-                            placeholder="Additional notes"></textarea>
-
-                    </div>
-
+                <!-- Action Buttons -->
+                <div class="form-actions d-flex gap-3 mt-4">
+                    <a th:href="@{/products}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" id="saveProductBtn" class="btn btn-primary">Save Product</button>
                 </div>
 
-            </section>
+            </form>
 
-            <!-- Footer -->
+        </div>
 
-            <div class="form-footer">
-
-                <a th:href="@{/products}"
-                    class="back-btn">
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                    Back To Products
-
-                </a>
-
-                <div class="action-buttons">
-
-                    <button type="reset"
-                        class="cancel-btn">
-
-                        Cancel
-
-                    </button>
-
-                    <button type="submit"
-                        class="save-btn">
-
-                        <i class="fa-solid fa-floppy-disk"></i>
-
-                        Save Product
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        </form>
+		</div>
 
 	</div>
 
-</div>
+	<th:block layout:fragment="page-scripts">
+	<script>
+		const urlParams = new URLSearchParams(window.location.search);
+		const prodId = urlParams.get('id');
 
+		document.addEventListener("DOMContentLoaded", function() {
+			if (prodId) {
+				document.getElementById("saveProductBtn").innerText = "Update Product";
+				document.getElementById("sku").disabled = true;
+				loadProductDetails(prodId);
+			}
+
+			document.getElementById("productForm").addEventListener("submit", function(e) {
+				e.preventDefault();
+				saveProduct();
+			});
+		});
+
+		function loadProductDetails(id) {
+			fetch(`/api/v1/products/${id}`)
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && data.data) {
+						const p = data.data;
+						document.getElementById("sku").value = p.sku || '';
+						document.getElementById("productName").value = p.productName || '';
+						if (p.category) document.getElementById("category").value = p.category;
+						if (p.brand) document.getElementById("brand").value = p.brand;
+						if (p.unit) document.getElementById("unit").value = p.unit;
+						if (p.productType) document.getElementById("productType").value = p.productType;
+						document.getElementById("sellingPrice").value = p.sellingPrice != null ? p.sellingPrice : 0;
+						document.getElementById("costPrice").value = p.costPrice != null ? p.costPrice : 0;
+						if (p.gstPercentage !== undefined) document.getElementById("gstPercentage").value = p.gstPercentage;
+						document.getElementById("discountPercentage").value = p.discountPercentage != null ? p.discountPercentage : 0;
+						if (p.hsnCode) document.getElementById("hsnCode").value = p.hsnCode;
+						document.getElementById("openingStock").value = p.stockQty != null ? p.stockQty : 0;
+						if (p.reorderLevel !== undefined) document.getElementById("reorderLevel").value = p.reorderLevel;
+						if (p.description) document.getElementById("description").value = p.description;
+					}
+				});
+		}
+
+		function saveProduct() {
+			const btn = document.getElementById("saveProductBtn");
+			const alertBox = document.getElementById("productAlert");
+			btn.disabled = true;
+			btn.innerText = "Saving...";
+
+			const payload = {
+				sku: document.getElementById("sku").value,
+				productName: document.getElementById("productName").value,
+				category: document.getElementById("category").value,
+				brand: document.getElementById("brand").value,
+				unit: document.getElementById("unit").value,
+				productType: document.getElementById("productType").value,
+				sellingPrice: parseFloat(document.getElementById("sellingPrice").value) || 0,
+				costPrice: parseFloat(document.getElementById("costPrice").value) || 0,
+				gstPercentage: parseFloat(document.getElementById("gstPercentage").value) || 0,
+				discountPercentage: parseFloat(document.getElementById("discountPercentage").value) || 0,
+				hsnCode: document.getElementById("hsnCode").value,
+				openingStock: parseInt(document.getElementById("openingStock").value) || 0,
+				reorderLevel: parseInt(document.getElementById("reorderLevel").value) || 0,
+				trackInventory: true,
+				description: document.getElementById("description").value
+			};
+
+			const url = prodId ? `/api/v1/products/${prodId}` : '/api/v1/products';
+			const method = prodId ? 'PUT' : 'POST';
+
+			fetch(url, {
+				method: method,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				alertBox.style.display = "block";
+				if (data && (data.success === 'true' || data.status === '200' || data.status === '201')) {
+					alertBox.style.backgroundColor = "#d4edda";
+					alertBox.style.color = "#155724";
+					alertBox.innerText = data.message || "Product saved successfully! Redirecting...";
+					setTimeout(() => { window.location.href = "/products"; }, 1000);
+				} else {
+					throw new Error(data.message || "Failed to save product");
+				}
+			})
+			.catch(err => {
+				alertBox.style.display = "block";
+				alertBox.style.backgroundColor = "#f8d7da";
+				alertBox.style.color = "#721c24";
+				alertBox.innerText = err.message || "An error occurred";
+				btn.disabled = false;
+				btn.innerText = prodId ? "Update Product" : "Save Product";
+			});
+		}
+	</script>
+	</th:block>
 </body>
 </html>

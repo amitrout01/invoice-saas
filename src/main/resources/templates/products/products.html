@@ -2,6 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
+<head>
+    <title>Products Catalog</title>
+</head>
 <body>
 
 	<div layout:fragment="content">
@@ -10,244 +13,406 @@
 
 		<div class="container-fluid">
 
+        <!-- Inventory Metrics Ribbon (myBillBook style) -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #2563eb !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Stock Value</span>
+                            <h3 class="fw-bold mb-0 text-primary mt-1" id="totalStockValue">₹0.00</h3>
+                        </div>
+                        <div class="bg-primary-subtle p-3 rounded-circle text-primary">
+                            <i class="bi bi-wallet2 fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #dc3545 !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Low Stock Items</span>
+                            <h3 class="fw-bold mb-0 text-danger mt-1" id="lowStockCount">0</h3>
+                        </div>
+                        <div class="bg-danger-subtle p-3 rounded-circle text-danger">
+                            <i class="bi bi-exclamation-triangle fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #10b981 !important;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase">Total Items / SKU</span>
+                            <h3 class="fw-bold mb-0 text-success mt-1" id="totalItemsCount">0</h3>
+                        </div>
+                        <div class="bg-success-subtle p-3 rounded-circle text-success">
+                            <i class="bi bi-boxes fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Toolbar -->
-
-        <section class="toolbar">
-
-            <div class="toolbar-left">
-
+        <section class="toolbar d-flex justify-content-between mb-4">
+            <div class="toolbar-left d-flex gap-3 align-items-center">
                 <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search products...">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="productSearch" placeholder="Search by name, SKU or category..." onkeyup="filterProducts()">
                 </div>
 
-                <select>
-                    <option>Category</option>
-                    <option>Electronics</option>
-                    <option>Furniture</option>
-                    <option>Stationery</option>
+                <select id="categoryFilter" class="form-select" style="width: 170px;" onchange="filterProducts()">
+                    <option value="">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Furniture">Furniture</option>
+                    <option value="Services">Services</option>
+                    <option value="Stationery">Stationery</option>
                 </select>
-
-                <select>
-                    <option>All Status</option>
-                    <option>Active</option>
-                    <option>Low Stock</option>
-                </select>
-
-                <button class="btn-outline">
-                    <i class="fa-solid fa-filter"></i>
-                    Filter
-                </button>
-
             </div>
 
-            <div class="toolbar-right">
-
-                <a th:href="@{/products/add}"
-                    class="btn-primary">
-
-                    <i class="fa-solid fa-plus"></i>
-                    Add Product
-
+            <div class="toolbar-right d-flex gap-2">
+                <a th:href="@{/products/add}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg"></i> Add Product
                 </a>
-
-                <button class="btn-outline">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    Import
+                <button class="btn btn-outline-secondary" onclick="exportProductCSV()">
+                    <i class="bi bi-download"></i> Export CSV
                 </button>
-
-                <button class="btn-outline">
-                    <i class="fa-solid fa-download"></i>
-                    Export
-                </button>
-
             </div>
-
         </section>
 
         <!-- Product Table -->
-
-        <section class="table-card">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-
-                        <th>#</th>
-                        <th>Image</th>
-                        <th>SKU</th>
-                        <th>Product Name</th>
-                        <th>Category</th>
-                        <th>Price (₹)</th>
-                        <th>GST %</th>
-                        <th>Stock Qty</th>
-                        <th>Status</th>
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <tr>
-
-                        <td>1</td>
-
-                        <td>
-                            <img class="product-img"
-                            src="https://cdn-icons-png.flaticon.com/512/179/179386.png">
-                        </td>
-
-                        <td>PROD-001</td>
-                        <td>Laptop</td>
-                        <td>Electronics</td>
-                        <td>50,000</td>
-                        <td>18%</td>
-                        <td>25</td>
-
-                        <td>
-                            <span class="status active">
-                                Active
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <a href="#" class="action view">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-
-                            <a href="#" class="action edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-
-                            <a href="#" class="action delete">
-                                <i class="fa-solid fa-trash"></i>
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                    <tr>
-
-                        <td>2</td>
-
-                        <td>
-                            <img class="product-img"
-                            src="https://cdn-icons-png.flaticon.com/512/3600/3600915.png">
-                        </td>
-
-                        <td>PROD-002</td>
-                        <td>Keyboard</td>
-                        <td>Electronics</td>
-                        <td>1200</td>
-                        <td>18%</td>
-                        <td>150</td>
-
-                        <td>
-                            <span class="status active">
-                                Active
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <a href="#" class="action view">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-
-                            <a href="#" class="action edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-
-                            <a href="#" class="action delete">
-                                <i class="fa-solid fa-trash"></i>
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                    <tr>
-
-                        <td>3</td>
-
-                        <td>
-                            <img class="product-img"
-                            src="https://cdn-icons-png.flaticon.com/512/889/889147.png">
-                        </td>
-
-                        <td>PROD-003</td>
-                        <td>Mouse</td>
-                        <td>Electronics</td>
-                        <td>800</td>
-                        <td>18%</td>
-                        <td>200</td>
-
-                        <td>
-                            <span class="status active">
-                                Active
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <a href="#" class="action view">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
-
-                            <a href="#" class="action edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-
-                            <a href="#" class="action delete">
-                                <i class="fa-solid fa-trash"></i>
-                            </a>
-
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-            <!-- Pagination -->
-
-            <div class="pagination-wrapper">
-
-                <span>
-                    Showing 1 to 10 of 78 products
-                </span>
-
-                <div class="pagination">
-
-                    <button>
-                        <i class="fa-solid fa-angle-left"></i>
-                    </button>
-
-                    <button class="active-page">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>4</button>
-
-                    <button>
-                        <i class="fa-solid fa-angle-right"></i>
-                    </button>
-
-                </div>
-
+        <section class="table-card customer-card">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>SKU</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price (₹)</th>
+                            <th>GST %</th>
+                            <th>Stock Qty</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2 text-muted">Loading product catalog...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
+            <div class="table-footer d-flex justify-content-between align-items-center mt-3">
+                <div id="productCountInfo" class="text-muted">Showing 0 products</div>
+            </div>
         </section>
+
+		</div>
 
 	</div>
 
-</div>
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allProducts = [];
 
+		document.addEventListener("DOMContentLoaded", function () {
+			loadProducts();
+		});
+
+		function loadProducts() {
+			fetch('/api/v1/products')
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && Array.isArray(data.data)) {
+						allProducts = data.data;
+						renderProducts(allProducts);
+					} else {
+						showEmptyProducts();
+					}
+				})
+				.catch(err => {
+					console.error("Error fetching products:", err);
+					showEmptyProducts();
+				});
+		}
+
+		function renderProducts(products) {
+			const tbody = document.getElementById("productsTableBody");
+			const countInfo = document.getElementById("productCountInfo");
+
+			if (!products || products.length === 0) {
+				showEmptyProducts();
+				updateMetrics([]);
+				return;
+			}
+
+			updateMetrics(allProducts);
+
+			tbody.innerHTML = "";
+			const totalCount = products.length;
+			products.forEach((prod, index) => {
+				const isLastRows = (totalCount > 1 && index >= totalCount - 2);
+				const dropClass = isLastRows ? "dropup" : "dropdown";
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td><code>${prod.sku || 'N/A'}</code></td>
+					<td><strong>${prod.productName || 'N/A'}</strong></td>
+					<td>${prod.category || 'General'}</td>
+					<td>₹${parseFloat(prod.sellingPrice || 0).toFixed(2)}</td>
+					<td>${prod.gstPercentage || 0}%</td>
+					<td>
+						<div class="d-flex align-items-center gap-1">
+							<span class="badge ${prod.stockQty > 5 ? 'bg-info' : 'bg-danger'}">${prod.stockQty || 0}</span>
+							<button class="btn btn-sm btn-light border py-0 px-1" onclick="openAdjustStockModal(${prod.id}, '${prod.productName}', ${prod.stockQty || 0})" title="Adjust Stock Quantity">
+								<i class="bi bi-plus-slash-minus text-primary"></i>
+							</button>
+						</div>
+					</td>
+					<td><span class="badge bg-success">${prod.status || 'Active'}</span></td>
+					<td>
+						<div class="${dropClass}">
+							<button class="btn btn-sm btn-light border px-2 py-1" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" title="Actions">
+								<i class="bi bi-three-dots-vertical fs-6"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-end table-action-menu">
+								<li>
+									<a class="dropdown-item" href="/products/add?id=${prod.id}">
+										<i class="bi bi-pencil text-primary"></i>
+										<span>Edit</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="javascript:void(0)" onclick="openAdjustStockModal(${prod.id}, '${prod.productName}', ${prod.stockQty || 0})">
+										<i class="bi bi-boxes text-warning"></i>
+										<span>Adjust Stock</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="javascript:void(0)" onclick="viewBarcodeModal('${prod.sku || prod.id}', '${prod.productName}', ${prod.sellingPrice || 0})">
+										<i class="bi bi-upc-scan text-info"></i>
+										<span>View Barcode</span>
+									</a>
+								</li>
+								<li><hr class="dropdown-divider my-1"></li>
+								<li>
+									<a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteProduct(${prod.id}, '${prod.productName}')">
+										<i class="bi bi-trash"></i>
+										<span>Delete</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${products.length} product(s)`;
+		}
+
+		function updateMetrics(products) {
+			let totalValue = 0;
+			let lowStock = 0;
+			products.forEach(p => {
+				const qty = parseFloat(p.stockQty || 0);
+				const price = parseFloat(p.purchasePrice || p.sellingPrice || 0);
+				totalValue += (qty * price);
+				if (qty <= 5) lowStock++;
+			});
+
+			document.getElementById("totalStockValue").textContent = '₹' + totalValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("lowStockCount").textContent = lowStock;
+			document.getElementById("totalItemsCount").textContent = products.length;
+		}
+
+		function viewBarcodeModal(code, name, price) {
+			Swal.fire({
+				title: 'Barcode Sticker Preview',
+				html: `
+					<div class="border p-3 rounded text-center bg-white shadow-sm my-2" style="max-width: 280px; margin: auto;">
+						<div class="fw-bold fs-6 text-truncate mb-1">${name}</div>
+						<div class="text-muted small mb-2">Price: ₹${price.toFixed(2)}</div>
+						<svg id="barcodeSvg" style="max-width: 100%;"></svg>
+						<div class="small text-muted font-monospace mt-1">${code}</div>
+					</div>
+				`,
+				showCancelButton: true,
+				confirmButtonText: '<i class="bi bi-printer me-1"></i> Print Sticker',
+				cancelButtonText: 'Close',
+				didOpen: () => {
+					// Render a dynamic SVG barcode
+					const svg = document.getElementById("barcodeSvg");
+					let rects = '';
+					let x = 10;
+					const str = code || "PROD1001";
+					for (let i = 0; i < str.length; i++) {
+						const w = (str.charCodeAt(i) % 3) + 1;
+						rects += `<rect x="${x}" y="0" width="${w}" height="45" fill="#000" />`;
+						x += w + 2;
+					}
+					svg.setAttribute("width", `${x + 10}`);
+					svg.setAttribute("height", "50");
+					svg.innerHTML = rects;
+				}
+			}).then(res => {
+				if (res.isConfirmed) {
+					window.print();
+				}
+			});
+		}
+
+		function showEmptyProducts() {
+			const tbody = document.getElementById("productsTableBody");
+			const countInfo = document.getElementById("productCountInfo");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="9" class="text-center py-5">
+						<i class="bi bi-box text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Products in Catalog</h5>
+						<p class="text-muted">Create inventory items and services to use in your invoices.</p>
+						<a href="/products/add" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add Product</a>
+					</td>
+				</tr>
+			`;
+			countInfo.textContent = "Showing 0 products";
+		}
+
+		function filterProducts() {
+			const query = document.getElementById("productSearch").value.toLowerCase();
+			const category = document.getElementById("categoryFilter").value;
+
+			const filtered = allProducts.filter(p => {
+				const matchesQuery = (p.productName && p.productName.toLowerCase().includes(query)) ||
+									 (p.sku && p.sku.toLowerCase().includes(query)) ||
+									 (p.category && p.category.toLowerCase().includes(query));
+				const matchesCategory = !category || p.category === category;
+				return matchesQuery && matchesCategory;
+			});
+
+			renderProducts(filtered);
+		}
+
+		function deleteProduct(id, name) {
+			if (confirm(`Are you sure you want to delete product "${name}"?`)) {
+				fetch(`/api/v1/products/${id}`, { method: 'DELETE' })
+					.then(res => res.json())
+					.then(data => {
+						if (data && data.success === 'true') {
+							alert("Product deleted successfully!");
+							loadProducts();
+						} else {
+							alert("Failed to delete product: " + (data.message || 'Error'));
+						}
+					})
+					.catch(err => alert("Error deleting product: " + err));
+			}
+		}
+
+		function exportProductCSV() {
+			if (!allProducts.length) {
+				alert("No products to export!");
+				return;
+			}
+			let csv = "ID,SKU,Name,Category,Price,GST,Stock,Status\n";
+			allProducts.forEach(p => {
+				csv += `"${p.id}","${p.sku || ''}","${p.productName || ''}","${p.category || ''}","${p.sellingPrice || 0}","${p.gstPercentage || 0}","${p.stockQty || 0}","${p.status || ''}"\n`;
+			});
+			const blob = new Blob([csv], { type: 'text/csv' });
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.setAttribute('href', url);
+			a.setAttribute('download', 'products.csv');
+			a.click();
+		}
+
+		function openAdjustStockModal(productId, productName, currentStock) {
+			Swal.fire({
+				title: `Adjust Stock: ${productName}`,
+				html: `
+					<div class="text-start p-2">
+						<div class="mb-3">
+							<span class="text-muted small">Current Available Stock:</span>
+							<strong class="fs-5 text-primary ms-2">${currentStock} PCS</strong>
+						</div>
+						<div class="mb-3">
+							<label class="form-label small fw-semibold">Action</label>
+							<select id="swalStockAction" class="form-select form-select-sm">
+								<option value="ADD">➕ Add Stock (Purchase / Inward)</option>
+								<option value="REDUCE">➖ Reduce Stock (Damage / Loss / Return)</option>
+							</select>
+						</div>
+						<div class="mb-3">
+							<label class="form-label small fw-semibold">Quantity *</label>
+							<input type="number" id="swalStockQty" class="form-control form-control-sm" value="1" min="1" placeholder="Enter quantity">
+						</div>
+						<div class="mb-2">
+							<label class="form-label small fw-semibold">Reason / Note</label>
+							<input type="text" id="swalStockReason" class="form-control form-control-sm" placeholder="e.g. New stock arrived, Damaged item">
+						</div>
+					</div>
+				`,
+				showCancelButton: true,
+				confirmButtonText: 'Update Stock',
+				confirmButtonColor: '#2563eb',
+				cancelButtonColor: '#6c757d',
+				preConfirm: () => {
+					const action = document.getElementById('swalStockAction').value;
+					const qty = parseInt(document.getElementById('swalStockQty').value) || 0;
+					const reason = document.getElementById('swalStockReason').value.trim() || 'Manual Adjustment';
+
+					if (qty <= 0) {
+						Swal.showValidationMessage('Please enter a valid quantity greater than 0');
+						return false;
+					}
+
+					const delta = action === 'ADD' ? qty : -qty;
+					if (currentStock + delta < 0) {
+						Swal.showValidationMessage(`Cannot reduce ${qty} items. Only ${currentStock} available in stock!`);
+						return false;
+					}
+
+					return { delta, reason };
+				}
+			}).then((result) => {
+				if (result.isConfirmed) {
+					const { delta, reason } = result.value;
+					fetch(`/api/v1/products/${productId}/stock?delta=${delta}&reason=${encodeURIComponent(reason)}`, {
+						method: 'PATCH'
+					})
+					.then(res => res.json())
+					.then(data => {
+						if (data && data.success === 'true') {
+							Swal.fire({
+								icon: 'success',
+								title: 'Stock Updated!',
+								text: data.message || 'Inventory has been adjusted.',
+								timer: 2000,
+								showConfirmButton: false
+							});
+							loadProducts();
+						} else {
+							Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Error occurred' });
+						}
+					})
+					.catch(err => {
+						Swal.fire({ icon: 'error', title: 'Network Error', text: '' + err });
+					});
+				}
+			});
+		}
+	</script>
+	</th:block>
 </body>
 </html>

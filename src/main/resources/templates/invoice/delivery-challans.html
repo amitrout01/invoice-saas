@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Delivery Challans</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Delivery Challans','Home / Delivery Challans')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Toolbar -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="challanSearch" placeholder="Search by Challan # or Party..." onkeyup="filterChallans()">
+					</div>
+				</div>
+
+				<div class="toolbar-right d-flex gap-2">
+					<button class="btn btn-primary d-flex align-items-center gap-2" onclick="openCreateChallanModal()">
+						<i class="bi bi-plus-lg"></i> Create Delivery Challan
+					</button>
+				</div>
+			</section>
+
+			<!-- Challans Table Card -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Date</th>
+								<th>Challan #</th>
+								<th>Party Name</th>
+								<th>Transport / Dispatch</th>
+								<th>Vehicle No.</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="challansTableBody">
+							<tr>
+								<td colspan="8" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status">
+										<span class="visually-hidden">Loading...</span>
+									</div>
+									<p class="mt-2 text-muted">Loading delivery challans...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="challanCountInfo" class="text-muted">Showing 0 challans</div>
+				</div>
+			</section>
+
+		</div>
+
+		<!-- Quick Modal to Create Delivery Challan -->
+		<div class="modal fade" id="createChallanModal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-md modal-dialog-centered">
+				<div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+					<div class="modal-header border-bottom py-3 px-4">
+						<h5 class="modal-title fw-bold">Create Delivery Challan</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="createChallanForm" onsubmit="handleChallanSubmit(event)">
+						<div class="modal-body p-4">
+							<div class="mb-3">
+								<label class="form-label small fw-semibold">Party / Customer *</label>
+								<select id="challanCustomerSelect" class="form-select form-select-sm" required>
+									<option value="">Select Party...</option>
+								</select>
+							</div>
+							<div class="row g-2 mb-3">
+								<div class="col-md-6">
+									<label class="form-label small fw-semibold">Dispatch Mode</label>
+									<select id="dispatchModeSelect" class="form-select form-select-sm">
+										<option value="Road Transport">Road Transport</option>
+										<option value="Courier">Courier</option>
+										<option value="Hand Delivery">Hand Delivery</option>
+									</select>
+								</div>
+								<div class="col-md-6">
+									<label class="form-label small fw-semibold">Vehicle Number</label>
+									<input type="text" id="vehicleNumberInput" class="form-control form-control-sm" placeholder="e.g. OD-02-1234">
+								</div>
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-semibold">Select Product to Dispatch *</label>
+								<select id="challanProductSelect" class="form-select form-select-sm" required>
+									<option value="">Select Product...</option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label class="form-label small fw-semibold">Dispatch Quantity *</label>
+								<input type="number" id="challanQuantityInput" class="form-control form-control-sm" value="1" min="1" required>
+							</div>
+							<div class="mb-2">
+								<label class="form-label small fw-semibold">Notes / Purpose</label>
+								<input type="text" id="challanNotesInput" class="form-control form-control-sm" placeholder="e.g. For Job Work / Approval / Site Delivery">
+							</div>
+						</div>
+						<div class="modal-footer border-top py-2 px-4 d-flex justify-content-between">
+							<button type="button" class="btn btn-sm btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+							<button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold">Create & Dispatch</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allChallans = [];
+		let availableCustomers = [];
+		let availableProducts = [];
+
+		document.addEventListener("DOMContentLoaded", function () {
+			loadChallans();
+			loadDependencies();
+		});
+
+		function loadDependencies() {
+			Promise.all([
+				fetch('/api/v1/customers').then(r => r.json()),
+				fetch('/api/v1/products').then(r => r.json())
+			]).then(([custData, prodData]) => {
+				if (custData && custData.success === 'true') {
+					availableCustomers = custData.data || [];
+					const sel = document.getElementById("challanCustomerSelect");
+					availableCustomers.forEach(c => {
+						const opt = document.createElement("option");
+						opt.value = c.id;
+						opt.textContent = `${c.name || c.customerName} (${c.mobile || ''})`;
+						sel.appendChild(opt);
+					});
+				}
+				if (prodData && prodData.success === 'true') {
+					availableProducts = prodData.data || [];
+					const psel = document.getElementById("challanProductSelect");
+					availableProducts.forEach(p => {
+						const opt = document.createElement("option");
+						opt.value = p.id;
+						opt.textContent = `${p.productName} (Avail: ${p.stockQty || 0} PCS)`;
+						psel.appendChild(opt);
+					});
+				}
+			});
+		}
+
+		function loadChallans() {
+			fetch('/api/v1/delivery-challans')
+				.then(res => res.json())
+				.then(data => {
+					if (data && (data.success === 'true' || data.status === '200') && Array.isArray(data.data)) {
+						allChallans = data.data;
+						renderChallans(allChallans);
+					} else {
+						showEmptyChallans();
+					}
+				})
+				.catch(err => {
+					console.error("Error loading delivery challans:", err);
+					showEmptyChallans();
+				});
+		}
+
+		function renderChallans(list) {
+			const tbody = document.getElementById("challansTableBody");
+			const countInfo = document.getElementById("challanCountInfo");
+
+			if (!list || list.length === 0) {
+				showEmptyChallans();
+				return;
+			}
+
+			tbody.innerHTML = "";
+			list.forEach((dc, index) => {
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td>${dc.challanDate || '-'}</td>
+					<td><strong>${dc.challanNumber}</strong></td>
+					<td>${dc.customerName || '-'}</td>
+					<td>${dc.dispatchMode || 'Transport'}</td>
+					<td><code>${dc.vehicleNumber || '-'}</code></td>
+					<td><span class="badge bg-info text-dark">${dc.status || 'Dispatched'}</span></td>
+					<td>
+						<button class="btn btn-sm btn-outline-dark" onclick="window.print()" title="Print Delivery Slip">
+							<i class="bi bi-printer me-1"></i> Print Slip
+						</button>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${list.length} challan(s)`;
+		}
+
+		function showEmptyChallans() {
+			const tbody = document.getElementById("challansTableBody");
+			const countInfo = document.getElementById("challanCountInfo");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="8" class="text-center py-5">
+						<i class="bi bi-box-arrow-right text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Delivery Challans Found</h5>
+						<p class="text-muted">Generate delivery challans for goods dispatched on approval or site transit.</p>
+						<button class="btn btn-sm btn-primary" onclick="openCreateChallanModal()"><i class="bi bi-plus-lg me-1"></i>Create Delivery Challan</button>
+					</td>
+				</tr>
+			`;
+			countInfo.textContent = "Showing 0 challans";
+		}
+
+		function openCreateChallanModal() {
+			const modal = new bootstrap.Modal(document.getElementById('createChallanModal'));
+			modal.show();
+		}
+
+		function handleChallanSubmit(e) {
+			e.preventDefault();
+			const customerId = document.getElementById("challanCustomerSelect").value;
+			const prodId = document.getElementById("challanProductSelect").value;
+			const qty = parseInt(document.getElementById("challanQuantityInput").value) || 1;
+			const dispatchMode = document.getElementById("dispatchModeSelect").value;
+			const vehicleNo = document.getElementById("vehicleNumberInput").value.trim();
+			const notes = document.getElementById("challanNotesInput").value.trim();
+
+			const payload = {
+				customerId: parseInt(customerId),
+				dispatchMode: dispatchMode,
+				vehicleNumber: vehicleNo,
+				notes: notes,
+				items: [{ productId: parseInt(prodId), quantity: qty }]
+			};
+
+			fetch('/api/v1/delivery-challans', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data && (data.success === 'true' || data.status === '200')) {
+					const modalEl = document.getElementById('createChallanModal');
+					const modal = bootstrap.Modal.getInstance(modalEl);
+					if (modal) modal.hide();
+
+					document.getElementById("createChallanForm").reset();
+
+					Swal.fire({
+						icon: 'success',
+						title: 'Challan Generated!',
+						text: 'Delivery Challan #' + (data.data ? data.data.challanNumber : '') + ' created and inventory dispatched.',
+						timer: 2000,
+						showConfirmButton: false
+					});
+					loadChallans();
+				} else {
+					Swal.fire({ icon: 'error', title: 'Failed', text: data.message || 'Error occurred' });
+				}
+			})
+			.catch(err => Swal.fire({ icon: 'error', title: 'Error', text: '' + err }));
+		}
+
+		function filterChallans() {
+			const q = document.getElementById("challanSearch").value.toLowerCase();
+			const filtered = allChallans.filter(item => {
+				return (item.challanNumber && item.challanNumber.toLowerCase().includes(q)) ||
+				       (item.customerName && item.customerName.toLowerCase().includes(q));
+			});
+			renderChallans(filtered);
+		}
+	</script>
+	</th:block>
+</body>
+</html>

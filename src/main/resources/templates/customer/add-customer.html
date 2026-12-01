@@ -2,20 +2,22 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
+<head>
+    <title>Customer Form</title>
+</head>
 <body>
 
 	<div layout:fragment="content">
 
-		<div th:replace="~{fragments/page-header :: pageHeader('Add Customer','Customers / Add Customer')}"></div>
+		<div th:replace="~{fragments/page-header :: pageHeader('Customer Details','Customers / Form')}"></div>
 
 		<div class="container-fluid">
 
-			<!-- Form Card -->
 			<div class="form-card">
 
-				<form th:action="@{/customers/save}" method="post">
+				<div id="formAlert" style="display:none; padding: 12px; margin-bottom: 20px; border-radius: 6px; text-align: center; font-weight: 500;"></div>
 
-					<!-- Basic Information -->
+				<form id="customerForm">
 
 					<h2>Basic Information</h2>
 
@@ -23,231 +25,170 @@
 
 						<div class="form-group">
 							<label>Customer Name *</label>
-							<input type="text" name="customerName"
+							<input type="text" id="customerName" name="customerName"
 								placeholder="Enter customer name" required>
 						</div>
 
 						<div class="form-group">
 							<label>Email *</label>
-							<input type="email" name="email"
+							<input type="email" id="email" name="email"
 								placeholder="Enter email address" required>
 						</div>
 
 						<div class="form-group">
 							<label>Mobile *</label>
-							<input type="text" name="mobile"
+							<input type="text" id="mobile" name="mobile"
 								placeholder="Enter mobile number" required>
 						</div>
 
 						<div class="form-group">
 							<label>GST No.</label>
-							<input type="text" name="gstNumber"
+							<input type="text" id="gstNumber" name="gstNumber"
 								placeholder="Enter GST Number">
 						</div>
 
 						<div class="form-group">
 							<label>PAN Number</label>
-							<input type="text" name="panNumber"
+							<input type="text" id="panNumber" name="panNumber"
 								placeholder="Enter PAN Number">
 						</div>
 
 						<div class="form-group">
 							<label>Customer Type</label>
-
-							<select name="customerType">
-								<option>Regular</option>
-								<option>Premium</option>
-								<option>Wholesale</option>
+							<select id="customerType" name="customerType">
+								<option value="Regular">Regular</option>
+								<option value="Premium">Premium</option>
+								<option value="Wholesale">Wholesale</option>
 							</select>
-
 						</div>
 
 						<div class="form-group">
 							<label>Payment Terms (Days)</label>
-							<input type="number" name="paymentDays"
-								placeholder="Enter Payment Days">
+							<input type="number" id="paymentDays" name="paymentDays"
+								placeholder="e.g. 30" value="30">
 						</div>
 
 						<div class="form-group">
 							<label>Credit Limit (₹)</label>
-							<input type="number" name="creditLimit"
-								placeholder="Enter Credit Limit">
+							<input type="number" id="creditLimit" name="creditLimit"
+								placeholder="e.g. 50000" value="0">
 						</div>
 
 					</div>
 
 					<!-- Address Information -->
-
 					<h2>Address Information</h2>
 
 					<div class="address-wrapper">
 
-						<!-- Billing Address -->
-
 						<div class="address-card">
-
 							<h3>Billing Address</h3>
 
 							<div class="form-group">
 								<label>Address Line 1 *</label>
-								<input type="text" name="billingAddress1">
+								<input type="text" id="billingAddress1" name="billingAddress1" required>
 							</div>
 
 							<div class="form-group">
 								<label>Address Line 2</label>
-								<input type="text" name="billingAddress2">
+								<input type="text" id="billingAddress2" name="billingAddress2">
 							</div>
 
 							<div class="three-column">
-
 								<div class="form-group">
 									<label>City *</label>
-									<input type="text" name="billingCity">
+									<input type="text" id="billingCity" name="billingCity" required>
 								</div>
 
 								<div class="form-group">
 									<label>State *</label>
-
-									<select name="billingState">
-										<option>Select State</option>
-										<option>Odisha</option>
-										<option>Delhi</option>
-										<option>Maharashtra</option>
-										<option>Karnataka</option>
-									</select>
-
+									<input type="text" id="billingState" name="billingState" placeholder="e.g. Maharashtra" required>
 								</div>
 
 								<div class="form-group">
 									<label>Pin Code *</label>
-									<input type="text" name="billingPin">
+									<input type="text" id="billingPin" name="billingPin" required>
 								</div>
-
 							</div>
 
 							<div class="form-group">
 								<label>Country *</label>
-
-								<select name="billingCountry">
-									<option>India</option>
-								</select>
-
+								<input type="text" id="billingCountry" name="billingCountry" value="India" required>
 							</div>
-
 						</div>
 
-						<!-- Shipping Address -->
-
 						<div class="address-card">
-
-							<div class="shipping-header">
-
+							<div class="shipping-header d-flex justify-content-between align-items-center">
 								<h3>Shipping Address</h3>
-
-								<label>
-									<input type="checkbox">
-									Same as Billing Address
+								<label style="cursor: pointer; font-size: 0.9rem;">
+									<input type="checkbox" id="copyBillingCheck"> Same as Billing
 								</label>
-
 							</div>
 
 							<div class="form-group">
-								<label>Address Line 1 *</label>
-								<input type="text" name="shippingAddress1">
+								<label>Address Line 1</label>
+								<input type="text" id="shippingAddress1" name="shippingAddress1">
 							</div>
 
 							<div class="form-group">
 								<label>Address Line 2</label>
-								<input type="text" name="shippingAddress2">
+								<input type="text" id="shippingAddress2" name="shippingAddress2">
 							</div>
 
 							<div class="three-column">
-
 								<div class="form-group">
-									<label>City *</label>
-									<input type="text" name="shippingCity">
+									<label>City</label>
+									<input type="text" id="shippingCity" name="shippingCity">
 								</div>
 
 								<div class="form-group">
-
-									<label>State *</label>
-
-									<select name="shippingState">
-										<option>Select State</option>
-										<option>Odisha</option>
-										<option>Delhi</option>
-										<option>Maharashtra</option>
-										<option>Karnataka</option>
-									</select>
-
+									<label>State</label>
+									<input type="text" id="shippingState" name="shippingState">
 								</div>
 
 								<div class="form-group">
-									<label>Pin Code *</label>
-									<input type="text" name="shippingPin">
+									<label>Pin Code</label>
+									<input type="text" id="shippingPin" name="shippingPin">
 								</div>
-
 							</div>
 
 							<div class="form-group">
-
-								<label>Country *</label>
-
-								<select name="shippingCountry">
-									<option>India</option>
-								</select>
-
+								<label>Country</label>
+								<input type="text" id="shippingCountry" name="shippingCountry" value="India">
 							</div>
-
 						</div>
 
 					</div>
 
 					<!-- Other Information -->
-
 					<h2>Other Information</h2>
 
 					<div class="form-grid">
-
 						<div class="form-group">
 							<label>Contact Person</label>
-							<input type="text" name="contactPerson">
+							<input type="text" id="contactPerson" name="contactPerson" placeholder="Full Name">
 						</div>
 
 						<div class="form-group">
 							<label>Designation</label>
-							<input type="text" name="designation">
-						</div>
-
-						<div class="form-group">
-							<label>Phone (Landline)</label>
-							<input type="text" name="landline">
+							<input type="text" id="designation" name="designation" placeholder="e.g. Manager">
 						</div>
 
 						<div class="form-group">
 							<label>Website</label>
-							<input type="text" name="website">
+							<input type="text" id="website" name="website" placeholder="https://example.com">
 						</div>
-
 					</div>
 
 					<div class="form-group">
 						<label>Notes</label>
-						<textarea rows="4" name="notes"></textarea>
+						<textarea rows="3" id="notes" name="notes" placeholder="Internal remarks"></textarea>
 					</div>
 
 					<!-- Buttons -->
-
-					<div class="form-actions">
-
-						<a th:href="@{/customers}" class="btn-cancel">
-							Cancel
-						</a>
-
-						<button type="submit" class="btn-save">
-							Save Customer
-						</button>
-
+					<div class="form-actions d-flex gap-3 mt-4">
+						<a th:href="@{/customers}" class="btn btn-secondary">Cancel</a>
+						<button type="submit" id="saveCustomerBtn" class="btn btn-primary">Save Customer</button>
 					</div>
 
 				</form>
@@ -258,5 +199,114 @@
 
 	</div>
 
+	<th:block layout:fragment="page-scripts">
+	<script>
+		const urlParams = new URLSearchParams(window.location.search);
+		const customerId = urlParams.get('id');
+
+		document.addEventListener("DOMContentLoaded", function() {
+			if (customerId) {
+				document.getElementById("saveCustomerBtn").innerText = "Update Customer";
+				loadCustomerDetails(customerId);
+			}
+
+			document.getElementById("copyBillingCheck").addEventListener("change", function() {
+				if (this.checked) {
+					document.getElementById("shippingAddress1").value = document.getElementById("billingAddress1").value;
+					document.getElementById("shippingAddress2").value = document.getElementById("billingAddress2").value;
+					document.getElementById("shippingCity").value = document.getElementById("billingCity").value;
+					document.getElementById("shippingState").value = document.getElementById("billingState").value;
+					document.getElementById("shippingPin").value = document.getElementById("billingPin").value;
+					document.getElementById("shippingCountry").value = document.getElementById("billingCountry").value;
+				}
+			});
+
+			document.getElementById("customerForm").addEventListener("submit", function(e) {
+				e.preventDefault();
+				saveCustomer();
+			});
+		});
+
+		function loadCustomerDetails(id) {
+			fetch(`/api/v1/customers/${id}`)
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && data.data) {
+						const c = data.data;
+						document.getElementById("customerName").value = c.customerName || '';
+						document.getElementById("email").value = c.email || '';
+						document.getElementById("mobile").value = c.mobile || '';
+						document.getElementById("gstNumber").value = c.gstNumber || '';
+						document.getElementById("panNumber").value = c.panNumber || '';
+						if (c.customerType) document.getElementById("customerType").value = c.customerType;
+						document.getElementById("billingCity").value = c.city || '';
+					}
+				});
+		}
+
+		function saveCustomer() {
+			const btn = document.getElementById("saveCustomerBtn");
+			const alertBox = document.getElementById("formAlert");
+			btn.disabled = true;
+			btn.innerText = "Saving...";
+
+			const payload = {
+				customerName: document.getElementById("customerName").value,
+				email: document.getElementById("email").value,
+				mobile: document.getElementById("mobile").value,
+				gstNumber: document.getElementById("gstNumber").value,
+				panNumber: document.getElementById("panNumber").value,
+				customerType: document.getElementById("customerType").value,
+				paymentDays: parseInt(document.getElementById("paymentDays").value) || 0,
+				creditLimit: parseFloat(document.getElementById("creditLimit").value) || 0,
+				billingAddress1: document.getElementById("billingAddress1").value,
+				billingAddress2: document.getElementById("billingAddress2").value,
+				billingCity: document.getElementById("billingCity").value,
+				billingState: document.getElementById("billingState").value,
+				billingPin: document.getElementById("billingPin").value,
+				billingCountry: document.getElementById("billingCountry").value,
+				shippingAddress1: document.getElementById("shippingAddress1").value,
+				shippingAddress2: document.getElementById("shippingAddress2").value,
+				shippingCity: document.getElementById("shippingCity").value,
+				shippingState: document.getElementById("shippingState").value,
+				shippingPin: document.getElementById("shippingPin").value,
+				shippingCountry: document.getElementById("shippingCountry").value,
+				contactPerson: document.getElementById("contactPerson").value,
+				designation: document.getElementById("designation").value,
+				website: document.getElementById("website").value,
+				notes: document.getElementById("notes").value
+			};
+
+			const url = customerId ? `/api/v1/customers/${customerId}` : '/api/v1/customers';
+			const method = customerId ? 'PUT' : 'POST';
+
+			fetch(url, {
+				method: method,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				alertBox.style.display = "block";
+				if (data && (data.success === 'true' || data.status === '200' || data.status === '201')) {
+					alertBox.style.backgroundColor = "#d4edda";
+					alertBox.style.color = "#155724";
+					alertBox.innerText = data.message || "Customer saved successfully! Redirecting...";
+					setTimeout(() => { window.location.href = "/customers"; }, 1000);
+				} else {
+					throw new Error(data.message || "Failed to save customer");
+				}
+			})
+			.catch(err => {
+				alertBox.style.display = "block";
+				alertBox.style.backgroundColor = "#f8d7da";
+				alertBox.style.color = "#721c24";
+				alertBox.innerText = err.message || "An error occurred";
+				btn.disabled = false;
+				btn.innerText = customerId ? "Update Customer" : "Save Customer";
+			});
+		}
+	</script>
+	</th:block>
 </body>
 </html>

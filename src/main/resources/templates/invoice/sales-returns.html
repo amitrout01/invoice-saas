@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Sales Return & Credit Notes</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Sales Return & Credit Notes','Home / Sales Return')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Toolbar -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="returnSearch" placeholder="Search by CN # or Customer..." onkeyup="filterReturns()">
+					</div>
+				</div>
+
+				<div class="toolbar-right d-flex gap-2">
+					<a th:href="@{/invoice}" class="btn btn-primary d-flex align-items-center gap-2">
+						<i class="bi bi-plus-lg"></i> Issue Credit Note from Invoices
+					</a>
+				</div>
+			</section>
+
+			<!-- Returns Table Card -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Date</th>
+								<th>Credit Note #</th>
+								<th>Customer Name</th>
+								<th>Return Amount (₹)</th>
+								<th>Reason</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="returnsTableBody">
+							<tr>
+								<td colspan="8" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status">
+										<span class="visually-hidden">Loading...</span>
+									</div>
+									<p class="mt-2 text-muted">Loading returns & credit notes...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="returnCountInfo" class="text-muted">Showing 0 returns</div>
+				</div>
+			</section>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allReturns = [];
+
+		document.addEventListener("DOMContentLoaded", function () {
+			loadReturns();
+		});
+
+		function loadReturns() {
+			fetch('/api/v1/credit-notes')
+				.then(res => res.json())
+				.then(data => {
+					if (data && (data.success === 'true' || data.status === '200') && Array.isArray(data.data)) {
+						allReturns = data.data;
+						renderReturns(allReturns);
+					} else {
+						showEmptyReturns();
+					}
+				})
+				.catch(err => {
+					console.error("Error loading credit notes:", err);
+					showEmptyReturns();
+				});
+		}
+
+		function renderReturns(list) {
+			const tbody = document.getElementById("returnsTableBody");
+			const countInfo = document.getElementById("returnCountInfo");
+
+			if (!list || list.length === 0) {
+				showEmptyReturns();
+				return;
+			}
+
+			tbody.innerHTML = "";
+				list.forEach((cn, index) => {
+					const tr = document.createElement("tr");
+					const returnAmt = cn.refundAmount !== undefined ? cn.refundAmount : (cn.totalAmount || 0);
+					tr.innerHTML = `
+						<td>${index + 1}</td>
+						<td>${cn.returnDate || cn.creditNoteDate || '-'}</td>
+						<td><strong>${cn.creditNoteNumber || 'CN-' + cn.id}</strong></td>
+						<td>${cn.customerName || '-'}</td>
+						<td class="fw-bold text-danger">₹${parseFloat(returnAmt).toFixed(2)}</td>
+						<td>${cn.reason || 'Sales Return'}</td>
+						<td><span class="badge bg-warning text-dark">${cn.status || 'Issued'}</span></td>
+						<td>
+							<a href="/api/v1/credit-notes/${cn.id}/pdf" target="_blank" class="btn btn-sm btn-outline-primary" title="Print Credit Note PDF">
+								<i class="bi bi-file-earmark-pdf me-1"></i> Print PDF
+							</a>
+						</td>
+					`;
+					tbody.appendChild(tr);
+				});
+
+			countInfo.textContent = `Showing ${list.length} return(s)`;
+		}
+
+		function showEmptyReturns() {
+			const tbody = document.getElementById("returnsTableBody");
+			const countInfo = document.getElementById("returnCountInfo");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="8" class="text-center py-5">
+						<i class="bi bi-arrow-counterclockwise text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Sales Returns / Credit Notes</h5>
+						<p class="text-muted">Issue credit notes against customer invoices for damaged goods or returned items.</p>
+						<a href="/invoice" class="btn btn-sm btn-primary"><i class="bi bi-receipt me-1"></i>View Sales Invoices to Return</a>
+					</td>
+				</tr>
+			`;
+			countInfo.textContent = "Showing 0 returns";
+		}
+
+		function filterReturns() {
+			const q = document.getElementById("returnSearch").value.toLowerCase();
+			const filtered = allReturns.filter(item => {
+				return (item.creditNoteNumber && item.creditNoteNumber.toLowerCase().includes(q)) ||
+				       (item.customerName && item.customerName.toLowerCase().includes(q));
+			});
+			renderReturns(filtered);
+		}
+	</script>
+	</th:block>
+</body>
+</html>

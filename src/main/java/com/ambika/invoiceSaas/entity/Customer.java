@@ -29,6 +29,8 @@ public class Customer extends BaseEntity {
 
     private Double creditLimit;
 
+    private Double storeCredit = 0.0;
+
     // Billing Address
     private String billingAddress1;
     private String billingAddress2;
@@ -57,6 +59,10 @@ public class Customer extends BaseEntity {
     @Column(nullable = false)
     private String status = "Active";
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -76,6 +82,8 @@ public class Customer extends BaseEntity {
     public void setPaymentDays(Integer paymentDays) { this.paymentDays = paymentDays; }
     public Double getCreditLimit() { return creditLimit; }
     public void setCreditLimit(Double creditLimit) { this.creditLimit = creditLimit; }
+    public Double getStoreCredit() { return storeCredit != null ? storeCredit : 0.0; }
+    public void setStoreCredit(Double storeCredit) { this.storeCredit = storeCredit; }
     public String getBillingAddress1() { return billingAddress1; }
     public void setBillingAddress1(String billingAddress1) { this.billingAddress1 = billingAddress1; }
     public String getBillingAddress2() { return billingAddress2; }
@@ -112,4 +120,7 @@ public class Customer extends BaseEntity {
     public void setNotes(String notes) { this.notes = notes; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

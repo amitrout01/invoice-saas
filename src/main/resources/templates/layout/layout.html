@@ -50,14 +50,70 @@
 	</div>
 
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-	<!-- Optional missing scripts, kept in case they are created later -->
-	<script th:src="@{/assets/js/app.js}"></script>
-	<script th:src="@{/assets/js/sidebar.js}"></script>
-	<script th:src="@{/assets/js/ajax.js}"></script>
-	<script th:src="@{/assets/js/api.js}"></script>
+	<!-- Global Header Branding Script -->
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			// Auto Highlight Active Sidebar Link & Keep Accordions Open
+			const currentPath = window.location.pathname;
+			const sidebarMenu = document.getElementById("mainSidebarMenu");
+			if (sidebarMenu) {
+				const links = sidebarMenu.querySelectorAll("a[href]");
+				let bestMatch = null;
+				let maxMatchLength = 0;
+
+				links.forEach(link => {
+					const href = link.getAttribute("href");
+					if (href && href !== '#' && !href.startsWith('javascript:')) {
+						// Normalize path
+						const linkPath = href.split('?')[0];
+						if (currentPath === linkPath || (linkPath !== '/' && linkPath !== '/dashboard' && currentPath.startsWith(linkPath))) {
+							if (linkPath.length > maxMatchLength) {
+								maxMatchLength = linkPath.length;
+								bestMatch = link;
+							}
+						}
+					}
+				});
+
+				if (bestMatch) {
+					// Remove active from any other item
+					sidebarMenu.querySelectorAll("a.active").forEach(el => el.classList.remove("active"));
+					bestMatch.classList.add("active");
+
+					// If inside an accordion submenu, open and keep parent accordion open
+					const parentCollapse = bestMatch.closest(".collapse");
+					if (parentCollapse) {
+						parentCollapse.classList.add("show");
+						const toggleTrigger = sidebarMenu.querySelector(`[href="#${parentCollapse.id}"], [data-bs-target="#${parentCollapse.id}"]`);
+						if (toggleTrigger) {
+							toggleTrigger.setAttribute("aria-expanded", "true");
+							toggleTrigger.classList.remove("collapsed");
+						}
+					}
+				}
+			}
+
+			fetch('/api/v1/company')
+				.then(res => res.json())
+				.then(data => {
+					const el = document.getElementById("headerCompanyName");
+					if (el) {
+						if (data && (data.success === 'true' || data.status === '200') && data.data && data.data.companyName) {
+							el.textContent = data.data.companyName;
+						} else {
+							el.innerHTML = `<span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Setup Profile</span>`;
+						}
+					}
+				})
+				.catch(() => {});
+		});
+	</script>
+
+	<!-- Page-specific dynamic scripts -->
+	<th:block layout:fragment="page-scripts"></th:block>
 
 </body>
 

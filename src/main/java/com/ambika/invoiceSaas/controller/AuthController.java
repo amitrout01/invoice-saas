@@ -45,15 +45,105 @@ public class AuthController {
 	public String invoice() {
 		return "invoice/invoice";
 	}
-	
-	@GetMapping("/company")
-	public String noCompany() {
-		return "company/no_company";
-	}
-	
-	@GetMapping("/add_company")
-	public String addCompany() {
-		return "company/add_company";
+
+	@GetMapping("/invoices")
+	public String invoicesRedirect() {
+		return "invoice/invoice";
 	}
 
+	@GetMapping("/invoice/create")
+	public String createInvoice() {
+		return "invoice/create-invoice";
+	}
+
+	@GetMapping("/invoices/create")
+	public String createInvoiceAlias() {
+		return "invoice/create-invoice";
+	}
+
+	@GetMapping("/suppliers")
+	public String suppliers() {
+		return "supplier/suppliers";
+	}
+
+	@GetMapping("/purchases")
+	public String purchases() {
+		return "purchase/purchases";
+	}
+
+	@GetMapping("/purchases/create")
+	public String createPurchase() {
+		return "purchase/create-purchase";
+	}
+
+	@GetMapping("/ledger")
+	public String ledger() {
+		return "ledger/ledger";
+	}
+
+	@GetMapping("/expenses")
+	public String expenses() {
+		return "expense/expenses";
+	}
+
+	@GetMapping("/payments")
+	public String payments() {
+		return "payment/payments";
+	}
+
+	@GetMapping("/subscription")
+	public String subscription() {
+		return "subscription/subscription";
+	}
+
+	@GetMapping("/reports")
+	public String reports() {
+		return "report/reports";
+	}
+
+	@GetMapping("/sales-returns")
+	public String salesReturns() {
+		return "invoice/sales-returns";
+	}
+
+	@GetMapping("/credit-notes")
+	public String creditNotes() {
+		return "invoice/sales-returns";
+	}
+
+	@GetMapping("/delivery-challans")
+	public String deliveryChallans() {
+		return "invoice/delivery-challans";
+	}
+
+	@GetMapping("/proforma")
+	public String proformaInvoices() {
+		return "invoice/quotations";
+	}
+
+	@GetMapping("/purchase-returns")
+	public String purchaseReturns() {
+		return "purchase/purchases";
+	}
+
+	@GetMapping("/debit-notes")
+	public String debitNotes() {
+		return "purchase/purchases";
+	}
+
+	@GetMapping("/purchase-orders")
+	public String purchaseOrders() {
+		return "purchase/purchases";
+	}
+
+	@GetMapping("/forgot-password")
+	public String forgotPassword() {
+		return "auth/forgot-password";
+	}
+
+	@org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+	@GetMapping("/admin/audit-logs")
+	public String auditLogsPage() {
+		return "admin/audit-logs";
+	}
 }

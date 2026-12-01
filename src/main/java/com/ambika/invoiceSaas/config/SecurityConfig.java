@@ -47,7 +47,7 @@ public class SecurityConfig {
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/auth/api/login", "/auth/api/signup").permitAll()
+				.requestMatchers("/auth/api/login", "/auth/api/signup", "/auth/api/send-otp", "/auth/api/mobile-login", "/auth/api/verify-login-otp").permitAll()
 				.anyRequest().authenticated()
 			)
 			.authenticationProvider(authenticationProvider())
@@ -60,7 +60,8 @@ public class SecurityConfig {
 		http
 			.csrf(csrf -> csrf.disable()) // Disable CSRF for simplicity, or enable as needed
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/login", "/signup", "/assets/**", "/images/**", "/css/**", "/js/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+				.requestMatchers("/login", "/signup", "/forgot-password", "/api/v1/auth/**", "/assets/**", "/images/**", "/css/**", "/js/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+				.requestMatchers("/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
 				.anyRequest().authenticated()
 			)
 			.formLogin(form -> form
@@ -70,12 +71,18 @@ public class SecurityConfig {
 				.defaultSuccessUrl("/dashboard", true)
 				.permitAll()
 			)
+			.sessionManagement(session -> session
+				.invalidSessionUrl("/login?expired")
+			)
 			.logout(logout -> logout
 				.logoutUrl("/logout")
 				.logoutSuccessUrl("/login?logout")
+				.invalidateHttpSession(true)
+				.deleteCookies("INVOICE_SESSION_ID")
 				.permitAll()
 			)
-			.authenticationProvider(authenticationProvider());
+			.authenticationProvider(authenticationProvider())
+			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
 

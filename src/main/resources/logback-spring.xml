@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Define log directory and file pattern -->
+    <property name="LOG_DIR" value="logs" />
+    <property name="LOG_FILE_NAME" value="invoice-saas" />
+
+    <!-- Console Logging with Colors and Mobile Context -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%cyan(%thread)] %green([Mob: %X{userMobile:-anonymous}]) %magenta([%X{traceId:-}]) %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Daily Rolling File Appender for Production Audit Trails -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${LOG_FILE_NAME}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Daily rollover with date pattern and index -->
+            <fileNamePattern>${LOG_DIR}/archived/${LOG_FILE_NAME}-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <!-- Max file size before rotating: 20MB -->
+            <maxFileSize>20MB</maxFileSize>
+            <!-- Keep 30 days of audit log history -->
+            <maxHistory>30</maxHistory>
+            <!-- Cap total archive size at 2GB -->
+            <totalSizeCap>2GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [Mob: %X{userMobile:-anonymous}] [Trace: %X{traceId:-}] %logger{40} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Application level logging -->
+    <logger name="com.ambika.invoiceSaas" level="INFO" />
+
+    <!-- Root logger writing to both Console and File -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="FILE" />
+    </root>
+
+</configuration>

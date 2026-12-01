@@ -2,10 +2,13 @@ package com.ambika.invoiceSaas.service;
 
 import com.ambika.invoiceSaas.constant.StatusResponse;
 import com.ambika.invoiceSaas.entity.Customer;
+import com.ambika.invoiceSaas.entity.User;
 import com.ambika.invoiceSaas.repository.CustomerRepository;
 import com.ambika.invoiceSaas.request.CustomerRequest;
 import com.ambika.invoiceSaas.response.ApiResponse;
 import com.ambika.invoiceSaas.response.CustomerResponse;
+import com.ambika.invoiceSaas.security.SecurityContextUtil;
+import com.ambika.invoiceSaas.util.ResponseUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -23,12 +27,17 @@ public class CustomerService {
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private SecurityContextUtil securityContextUtil;
+
     public ApiResponse<CustomerResponse> createCustomer(CustomerRequest request) {
-        logger.info("Creating new customer with email: {}", request.getEmail());
+        User user = securityContextUtil.getLoggedInUser();
+        logger.info("Creating new customer with email: {} for user: {}", request.getEmail(), user != null ? user.getEmail() : "anonymous");
         ApiResponse<CustomerResponse> response = new ApiResponse<>();
 
         try {
             Customer customer = new Customer();
+            customer.setUser(user);
             customer.setCustomerName(request.getCustomerName());
             customer.setEmail(request.getEmail());
             customer.setMobile(request.getMobile());
@@ -57,78 +66,130 @@ public class CustomerService {
             customer.setLandline(request.getLandline());
             customer.setWebsite(request.getWebsite());
             customer.setNotes(request.getNotes());
-            
             customer.setStatus("Active");
 
             Customer saved = customerRepository.save(customer);
-
-            if (saved.getId() != null) {
-                logger.info("Customer created successfully with ID: {}", saved.getId());
-                
-                CustomerResponse customerResponse = new CustomerResponse();
-                customerResponse.setId(String.valueOf(saved.getId()));
-                customerResponse.setCustomerName(saved.getCustomerName());
-                customerResponse.setEmail(saved.getEmail());
-                customerResponse.setMobile(saved.getMobile());
-                customerResponse.setGstNumber(saved.getGstNumber());
-                customerResponse.setPanNumber(saved.getPanNumber());
-                customerResponse.setCustomerType(saved.getCustomerType());
-                customerResponse.setStatus(saved.getStatus());
-                customerResponse.setCity(saved.getBillingCity());
-
-                response.setStatus(StatusResponse.STATUS_201);
-                response.setSuccess(StatusResponse.SUCCESS);
-                response.setMessage("Customer created successfully");
-                response.setData(customerResponse);
-                response.setTimestamp(LocalDateTime.now().toString());
-                
-                return response;
-            }
+            return ResponseUtil.created("Customer created successfully", mapToResponse(saved));
 
         } catch (Exception e) {
             logger.error("Error creating customer: {}", e.getMessage(), e);
-            response.setStatus(StatusResponse.STATUS_500);
-            response.setSuccess(StatusResponse.FAILED);
-            response.setMessage("Failed to create customer: " + e.getMessage());
-            response.setTimestamp(LocalDateTime.now().toString());
+            return ResponseUtil.serverError("Failed to create customer: " + e.getMessage());
+        }
+    }
+
+    public ApiResponse<CustomerResponse> updateCustomer(Long id, CustomerRequest request) {
+        User user = securityContextUtil.getLoggedInUser();
+        Optional<Customer> customerOpt = user != null ? customerRepository.findByIdAndUser(id, user) : customerRepository.findById(id);
+
+        if (customerOpt.isEmpty()) {
+            return ResponseUtil.notFound("Customer not found with id: " + id);
         }
 
-        return response;
+        try {
+            Customer customer = customerOpt.get();
+            customer.setCustomerName(request.getCustomerName());
+            customer.setEmail(request.getEmail());
+            customer.setMobile(request.getMobile());
+            customer.setGstNumber(request.getGstNumber());
+            customer.setPanNumber(request.getPanNumber());
+            customer.setCustomerType(request.getCustomerType());
+            customer.setPaymentDays(request.getPaymentDays());
+            customer.setCreditLimit(request.getCreditLimit());
+
+            customer.setBillingAddress1(request.getBillingAddress1());
+            customer.setBillingAddress2(request.getBillingAddress2());
+            customer.setBillingCity(request.getBillingCity());
+            customer.setBillingState(request.getBillingState());
+            customer.setBillingPin(request.getBillingPin());
+            customer.setBillingCountry(request.getBillingCountry());
+
+            customer.setShippingAddress1(request.getShippingAddress1());
+            customer.setShippingAddress2(request.getShippingAddress2());
+            customer.setShippingCity(request.getShippingCity());
+            customer.setShippingState(request.getShippingState());
+            customer.setShippingPin(request.getShippingPin());
+            customer.setShippingCountry(request.getShippingCountry());
+
+            customer.setContactPerson(request.getContactPerson());
+            customer.setDesignation(request.getDesignation());
+            customer.setLandline(request.getLandline());
+            customer.setWebsite(request.getWebsite());
+            customer.setNotes(request.getNotes());
+
+            Customer updated = customerRepository.save(customer);
+            return ResponseUtil.success("Customer updated successfully", mapToResponse(updated));
+        } catch (Exception e) {
+            logger.error("Error updating customer: {}", e.getMessage(), e);
+            return ResponseUtil.serverError("Failed to update customer: " + e.getMessage());
+        }
     }
 
     public ApiResponse<List<CustomerResponse>> getAllCustomers() {
-        logger.info("Fetching all customers");
-        ApiResponse<List<CustomerResponse>> response = new ApiResponse<>();
-        
+        User user = securityContextUtil.getLoggedInUser();
+        logger.info("Fetching all customers for user: {}", user != null ? user.getEmail() : "all");
+
         try {
-            List<CustomerResponse> customers = customerRepository.findAll().stream().map(saved -> {
-                CustomerResponse customerResponse = new CustomerResponse();
-                customerResponse.setId(String.valueOf(saved.getId()));
-                customerResponse.setCustomerName(saved.getCustomerName());
-                customerResponse.setEmail(saved.getEmail());
-                customerResponse.setMobile(saved.getMobile());
-                customerResponse.setGstNumber(saved.getGstNumber());
-                customerResponse.setPanNumber(saved.getPanNumber());
-                customerResponse.setCustomerType(saved.getCustomerType());
-                customerResponse.setStatus(saved.getStatus());
-                customerResponse.setCity(saved.getBillingCity());
-                return customerResponse;
-            }).collect(Collectors.toList());
-            
-            response.setStatus(StatusResponse.STATUS_200);
-            response.setSuccess(StatusResponse.SUCCESS);
-            response.setMessage("Customers retrieved successfully");
-            response.setData(customers);
-            response.setTimestamp(LocalDateTime.now().toString());
-            
+            ensureDefaultCashCustomer(user);
+            List<Customer> customersList = user != null ? customerRepository.findByUser(user) : customerRepository.findAll();
+            List<CustomerResponse> responses = customersList.stream().map(this::mapToResponse).collect(Collectors.toList());
+            return ResponseUtil.success("Customers retrieved successfully", responses);
         } catch (Exception e) {
             logger.error("Error fetching customers: {}", e.getMessage(), e);
-            response.setStatus(StatusResponse.STATUS_500);
-            response.setSuccess(StatusResponse.FAILED);
-            response.setMessage("Failed to fetch customers");
-            response.setTimestamp(LocalDateTime.now().toString());
+            return ResponseUtil.serverError("Failed to fetch customers");
         }
-        
-        return response;
+    }
+
+    private void ensureDefaultCashCustomer(User user) {
+        if (user == null) return;
+        List<Customer> userCustomers = customerRepository.findByUser(user);
+        boolean hasCashSale = userCustomers.stream()
+                .anyMatch(c -> "Cash Sale".equalsIgnoreCase(c.getCustomerName()));
+        if (!hasCashSale) {
+            Customer cashCustomer = new Customer();
+            cashCustomer.setUser(user);
+            cashCustomer.setCustomerName("Cash Sale");
+            cashCustomer.setMobile("9999999999");
+            cashCustomer.setEmail("cashsale@store.local");
+            cashCustomer.setCustomerType("Retail");
+            cashCustomer.setBillingAddress1("Counter Sale / Walk-in");
+            cashCustomer.setBillingCity("Store Counter");
+            customerRepository.save(cashCustomer);
+            logger.info("Auto-created default 'Cash Sale' customer for user: {}", user.getEmail());
+        }
+    }
+
+    public ApiResponse<CustomerResponse> getCustomerById(Long id) {
+        User user = securityContextUtil.getLoggedInUser();
+        Optional<Customer> customerOpt = user != null ? customerRepository.findByIdAndUser(id, user) : customerRepository.findById(id);
+
+        if (customerOpt.isEmpty()) {
+            return ResponseUtil.notFound("Customer not found with id: " + id);
+        }
+        return ResponseUtil.success("Customer details", mapToResponse(customerOpt.get()));
+    }
+
+    public ApiResponse<Void> deleteCustomer(Long id) {
+        User user = securityContextUtil.getLoggedInUser();
+        Optional<Customer> customerOpt = user != null ? customerRepository.findByIdAndUser(id, user) : customerRepository.findById(id);
+
+        if (customerOpt.isEmpty()) {
+            return ResponseUtil.notFound("Customer not found with id: " + id);
+        }
+        customerRepository.delete(customerOpt.get());
+        return ResponseUtil.success("Customer deleted successfully", null);
+    }
+
+    private CustomerResponse mapToResponse(Customer saved) {
+        CustomerResponse customerResponse = new CustomerResponse();
+        customerResponse.setId(String.valueOf(saved.getId()));
+        customerResponse.setCustomerName(saved.getCustomerName());
+        customerResponse.setEmail(saved.getEmail());
+        customerResponse.setMobile(saved.getMobile());
+        customerResponse.setGstNumber(saved.getGstNumber());
+        customerResponse.setPanNumber(saved.getPanNumber());
+        customerResponse.setCustomerType(saved.getCustomerType());
+        customerResponse.setStatus(saved.getStatus());
+        customerResponse.setCity(saved.getBillingCity());
+        return customerResponse;
     }
 }

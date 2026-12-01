@@ -29,4 +29,22 @@ public class CustomerRestController {
         ApiResponse<List<CustomerResponse>> response = customerService.getAllCustomers();
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<CustomerResponse>> getCustomerById(@PathVariable Long id) {
+        ApiResponse<CustomerResponse> response = customerService.getCustomerById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<CustomerResponse>> updateCustomer(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
+        ApiResponse<CustomerResponse> response = customerService.updateCustomer(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteCustomer(@PathVariable Long id) {
+        ApiResponse<Void> response = customerService.deleteCustomer(id);
+        return ResponseEntity.ok(response);
+    }
 }

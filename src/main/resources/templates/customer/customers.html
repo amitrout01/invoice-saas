@@ -2,6 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
+<head>
+    <title>Customers Directory</title>
+</head>
 <body>
 	<div layout:fragment="content">
 		
@@ -9,170 +12,468 @@
 
 		<div class="container-fluid">
 
+			<!-- Parties Top Metrics Ribbon (myBillBook style) -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-4">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #2563eb !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Total Customers</span>
+								<h3 class="fw-bold mb-0 text-primary mt-1" id="metricTotalParties">0</h3>
+							</div>
+							<div class="bg-primary-subtle p-3 rounded-circle text-primary">
+								<i class="bi bi-people fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #10b981 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">To Collect (Receivable)</span>
+								<h3 class="fw-bold mb-0 text-success mt-1" id="metricToCollect">₹0.00</h3>
+							</div>
+							<div class="bg-success-subtle p-3 rounded-circle text-success">
+								<i class="bi bi-arrow-down-left-circle fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #f59e0b !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">GST Registered</span>
+								<h3 class="fw-bold mb-0 text-warning mt-1" id="metricGstCount">0</h3>
+							</div>
+							<div class="bg-warning-subtle p-3 rounded-circle text-warning">
+								<i class="bi bi-patch-check fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<!-- Action Buttons -->
 			<div class="d-flex justify-content-between mb-4">
-				<a th:href="@{/customers/add}" class="btn btn-primary">
-					<i class="bi bi-plus"></i> Add Customer
-				</a>
-				<button class="btn btn-outline-secondary">
-					<i class="bi bi-cloud-arrow-up"></i> Import
+				<button class="btn btn-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#createPartyModal">
+					<i class="bi bi-plus-lg"></i> Create Party
 				</button>
+				<div class="d-flex gap-2">
+					<button class="btn btn-outline-secondary" onclick="exportCustomerCSV()">
+						<i class="bi bi-download"></i> Export CSV
+					</button>
+				</div>
 			</div>
 
 			<!-- Customer Table Section -->
-
 			<div class="customer-card">
 
 				<div class="table-top">
-
-					<div class="table-filters">
-
+					<div class="table-filters d-flex gap-3 align-items-center">
 						<div class="customer-search">
-
-							<i class="fa-solid fa-magnifying-glass"></i> <input type="text"
-								placeholder="Search customers...">
-
+							<i class="bi bi-search"></i>
+							<input type="text" id="customerSearch" placeholder="Search customer by name, email or mobile..." onkeyup="filterCustomers()">
 						</div>
 
-						<select>
-							<option>All Status</option>
-							<option>Active</option>
-							<option>Inactive</option>
+						<select id="statusFilter" class="form-select" style="width: 150px;" onchange="filterCustomers()">
+							<option value="">All Status</option>
+							<option value="Active">Active</option>
+							<option value="Inactive">Inactive</option>
 						</select>
-
-						<button class="filter-btn">
-
-							<i class="fa-solid fa-filter"></i> Filter
-
-						</button>
-
 					</div>
-
-					<button class="export-btn">
-
-						<i class="fa-solid fa-download"></i> Export
-
-					</button>
-
 				</div>
 
 				<!-- Customer Table -->
-
-				<table>
-
-					<thead>
-
-						<tr>
-
-							<th>#</th>
-							<th>Customer Name</th>
-							<th>Email</th>
-							<th>Mobile</th>
-							<th>GST No</th>
-							<th>City</th>
-							<th>Status</th>
-							<th>Action</th>
-
-						</tr>
-
-					</thead>
-
-					<tbody>
-
-						<tr>
-
-							<td>1</td>
-							<td>ABC Enterprises</td>
-							<td>abc@gmail.com</td>
-							<td>9876543210</td>
-							<td>27AABCE1234F1Z5</td>
-							<td>Mumbai</td>
-
-							<td><span class="status active-status"> Active </span></td>
-
-							<td>
-
-								<div class="action-buttons">
-
-									<a href="#"> <i class="fa-regular fa-eye"></i>
-									</a> <a href="#"> <i class="fa-solid fa-pen"></i>
-									</a> <a href="#"> <i class="fa-solid fa-trash"></i>
-									</a>
-
-								</div>
-
-							</td>
-
-						</tr>
-
-						<tr>
-
-							<td>2</td>
-							<td>XYZ Solutions</td>
-							<td>xyz@gmail.com</td>
-							<td>8765432109</td>
-							<td>27AABCE1234F1Z6</td>
-							<td>Pune</td>
-
-							<td><span class="status inactive-status"> Inactive </span></td>
-
-							<td>
-
-								<div class="action-buttons">
-
-									<a href="#"> <i class="fa-regular fa-eye"></i>
-									</a> <a href="#"> <i class="fa-solid fa-pen"></i>
-									</a> <a href="#"> <i class="fa-solid fa-trash"></i>
-									</a>
-
-								</div>
-
-							</td>
-
-						</tr>
-
-					</tbody>
-
-				</table>
+				<div class="table-responsive">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Customer Name</th>
+								<th>Email</th>
+								<th>Mobile</th>
+								<th>GST No</th>
+								<th>City</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="customersTableBody">
+							<tr>
+								<td colspan="8" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status">
+										<span class="visually-hidden">Loading...</span>
+									</div>
+									<p class="mt-2 text-muted">Loading customers...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 
 				<!-- Footer -->
-
-				<div class="table-footer">
-
-					<div>Showing 1 to 10 of 57 customers</div>
-
-					<div class="pagination">
-
-						<button>
-							<i class="fa-solid fa-chevron-left"></i>
-						</button>
-
-						<button class="active-page">1</button>
-
-						<button>2</button>
-
-						<button>3</button>
-
-						<button>4</button>
-
-						<button>5</button>
-
-						<button>6</button>
-
-						<button>
-							<i class="fa-solid fa-chevron-right"></i>
-						</button>
-
-					</div>
-
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="customerCountInfo" class="text-muted">Showing 0 customers</div>
 				</div>
 
 			</div>
 
 		</div>
 
+		<!-- Create New Party Modal (Exact myBillBook Screen 1 Replica) -->
+		<div class="modal fade" id="createPartyModal" tabindex="-1" aria-labelledby="createPartyModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+					<div class="modal-header border-bottom py-3 px-4">
+						<h5 class="modal-title fw-bold" id="createPartyModalLabel">Create New Party</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<form id="createPartyForm" onsubmit="handlePartySubmit(event)">
+						<div class="modal-body p-4">
+							<div class="row g-4">
+								<!-- Left Navigation Tab -->
+								<div class="col-md-3 border-end">
+									<div class="nav flex-column nav-pills gap-1">
+										<button class="nav-link active text-start py-2 px-3 fw-semibold" style="font-size: 13px;" type="button">
+											<i class="bi bi-person-fill me-1 text-primary"></i> Basic Details*
+										</button>
+										<button class="nav-link text-start py-2 px-3 text-muted" style="font-size: 13px;" type="button">
+											<i class="bi bi-geo-alt me-1"></i> Address
+										</button>
+									</div>
+								</div>
+
+								<!-- Right Inputs Area (Exact myBillBook Layout) -->
+								<div class="col-md-9">
+									<!-- Party Type & Category -->
+									<div class="row g-3 mb-3">
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Party Type *</label>
+											<div class="d-flex gap-4 mt-1">
+												<div class="form-check">
+													<input class="form-check-input" type="radio" name="partyTypeRadio" id="partyTypeCustomer" value="Customer" checked>
+													<label class="form-check-label small" for="partyTypeCustomer">Customer</label>
+												</div>
+												<div class="form-check">
+													<input class="form-check-input" type="radio" name="partyTypeRadio" id="partyTypeSupplier" value="Supplier">
+													<label class="form-check-label small" for="partyTypeSupplier">Supplier</label>
+												</div>
+											</div>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Party Category</label>
+											<select id="partyCategory" class="form-select form-select-sm">
+												<option value="">Search Categories</option>
+												<option value="Retail">Retail</option>
+												<option value="Wholesale">Wholesale</option>
+												<option value="Distributor">Distributor</option>
+											</select>
+										</div>
+									</div>
+
+									<!-- Party Name & Mobile Number -->
+									<div class="row g-3 mb-3">
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Party Name *</label>
+											<input type="text" id="partyNameInput" class="form-control form-control-sm" placeholder="Enter Name" required>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Mobile Number *</label>
+											<input type="tel" id="partyMobileInput" class="form-control form-control-sm" placeholder="Enter Mobile Number" pattern="^[0-9]{10}$" required>
+										</div>
+									</div>
+
+									<!-- GSTIN & PAN -->
+									<div class="row g-3 mb-2">
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">GSTIN</label>
+											<input type="text" id="partyGstinInput" class="form-control form-control-sm text-uppercase" placeholder="EX: 29XXXXX94381XX">
+											<small class="text-muted" style="font-size: 11px;">Note: You can auto populate party details from GSTIN</small>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">PAN Number</label>
+											<input type="text" id="partyPanInput" class="form-control form-control-sm text-uppercase" placeholder="Enter PAN Number">
+										</div>
+									</div>
+
+									<hr class="my-3">
+
+									<!-- Email & Opening Balance -->
+									<div class="row g-3">
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Email</label>
+											<input type="email" id="partyEmailInput" class="form-control form-control-sm" placeholder="Enter Email">
+										</div>
+										<div class="col-md-6">
+											<label class="form-label small fw-semibold">Opening Balance</label>
+											<div class="input-group input-group-sm">
+												<span class="input-group-text">₹</span>
+												<input type="number" id="partyOpeningBalInput" class="form-control" value="0">
+												<select id="partyBalanceType" class="form-select" style="max-width: 120px;">
+													<option value="To Collect">To Collect</option>
+													<option value="To Pay">To Pay</option>
+												</select>
+											</div>
+										</div>
+									</div>
+
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer border-top py-2 px-4 d-flex justify-content-between">
+							<button type="button" class="btn btn-sm btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+							<div class="d-flex gap-2">
+								<button type="submit" class="btn btn-sm btn-primary px-4 fw-semibold">Save</button>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
 	</div>
 
-</body>
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allCustomers = [];
 
+		document.addEventListener("DOMContentLoaded", function () {
+			loadCustomers();
+		});
+
+		function loadCustomers() {
+			fetch('/api/v1/customers')
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && Array.isArray(data.data)) {
+						allCustomers = data.data;
+						renderCustomers(allCustomers);
+						updatePartyMetrics(allCustomers);
+					} else {
+						showEmptyState();
+						updatePartyMetrics([]);
+					}
+				})
+				.catch(err => {
+					console.error("Error fetching customers:", err);
+					showEmptyState();
+				});
+		}
+
+		function updatePartyMetrics(customers) {
+			let gstCount = 0;
+			customers.forEach(c => {
+				if (c.gstNumber && c.gstNumber.trim().length > 0) gstCount++;
+			});
+			document.getElementById("metricTotalParties").textContent = customers.length;
+			document.getElementById("metricGstCount").textContent = gstCount;
+
+			// Fetch unpaid balance across invoices
+			fetch('/api/v1/invoices')
+				.then(r => r.json())
+				.then(d => {
+					if (d && (d.success === 'true' || d.status === 200) && Array.isArray(d.data)) {
+						let toCollect = 0;
+						d.data.forEach(inv => {
+							toCollect += parseFloat(inv.balanceAmount || 0);
+						});
+						document.getElementById("metricToCollect").textContent = '₹' + toCollect.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+					}
+				})
+				.catch(() => {});
+		}
+
+		function renderCustomers(customers) {
+			const tbody = document.getElementById("customersTableBody");
+			const countInfo = document.getElementById("customerCountInfo");
+
+			if (!customers || customers.length === 0) {
+				showEmptyState();
+				return;
+			}
+
+			tbody.innerHTML = "";
+			const totalCount = customers.length;
+			customers.forEach((cust, index) => {
+				const isLastRows = (totalCount > 1 && index >= totalCount - 2);
+				const dropClass = isLastRows ? "dropup" : "dropdown";
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td><strong>${cust.customerName || 'N/A'}</strong></td>
+					<td>${cust.email || 'N/A'}</td>
+					<td>${cust.mobile || 'N/A'}</td>
+					<td>${cust.gstNumber || 'N/A'}</td>
+					<td>${cust.city || 'N/A'}</td>
+					<td><span class="badge ${cust.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${cust.status || 'Active'}</span></td>
+					<td>
+						<div class="${dropClass}">
+							<button class="btn btn-sm btn-light border px-2 py-1" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" title="Actions">
+								<i class="bi bi-three-dots-vertical fs-6"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-end table-action-menu">
+								<li>
+									<a class="dropdown-item" href="/ledger?type=customer&id=${cust.id}">
+										<i class="bi bi-journal-text text-info"></i>
+										<span>View Ledger / Khata</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="/customers/add?id=${cust.id}">
+										<i class="bi bi-pencil text-primary"></i>
+										<span>Edit Party</span>
+									</a>
+								</li>
+								<li><hr class="dropdown-divider my-1"></li>
+								<li>
+									<a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteCustomer(${cust.id}, '${cust.customerName}')">
+										<i class="bi bi-trash"></i>
+										<span>Delete Party</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${customers.length} customer(s)`;
+		}
+
+		function showEmptyState() {
+			const tbody = document.getElementById("customersTableBody");
+			const countInfo = document.getElementById("customerCountInfo");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="8" class="text-center py-5">
+						<i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Customers Found</h5>
+						<p class="text-muted">Start by creating your first customer directory.</p>
+						<a href="/customers/add" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Add Customer</a>
+					</td>
+				</tr>
+			`;
+			countInfo.textContent = "Showing 0 customers";
+		}
+
+		function filterCustomers() {
+			const query = document.getElementById("customerSearch").value.toLowerCase();
+			const status = document.getElementById("statusFilter").value;
+
+			const filtered = allCustomers.filter(c => {
+				const matchesQuery = (c.customerName && c.customerName.toLowerCase().includes(query)) ||
+									 (c.email && c.email.toLowerCase().includes(query)) ||
+									 (c.mobile && c.mobile.includes(query));
+				const matchesStatus = !status || c.status === status;
+				return matchesQuery && matchesStatus;
+			});
+
+			renderCustomers(filtered);
+		}
+
+		function handlePartySubmit(e) {
+			e.preventDefault();
+
+			const partyType = document.querySelector('input[name="partyTypeRadio"]:checked').value;
+			const name = document.getElementById("partyNameInput").value.trim();
+			const mobile = document.getElementById("partyMobileInput").value.trim();
+			const email = document.getElementById("partyEmailInput").value.trim() || (mobile + "@customer.local");
+			const gstin = document.getElementById("partyGstinInput").value.trim();
+			const pan = document.getElementById("partyPanInput").value.trim();
+			const category = document.getElementById("partyCategory").value;
+			const openingBal = parseFloat(document.getElementById("partyOpeningBalInput").value) || 0;
+			const balType = document.getElementById("partyBalanceType").value;
+
+			const payload = {
+				customerName: name,
+				mobile: mobile,
+				email: email,
+				gstNumber: gstin,
+				panNumber: pan,
+				customerType: partyType,
+				category: category,
+				openingBalance: openingBal,
+				balanceType: balType,
+				billingAddress1: "Main Market",
+				billingCity: "City",
+				billingState: "State",
+				billingPin: "751001",
+				billingCountry: "India"
+			};
+
+			fetch('/api/v1/customers', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data && (data.success === 'true' || data.status === 200 || data.status === '200')) {
+					// Close modal
+					const modalEl = document.getElementById('createPartyModal');
+					const modal = bootstrap.Modal.getInstance(modalEl);
+					if (modal) modal.hide();
+
+					document.getElementById("createPartyForm").reset();
+
+					Swal.fire({
+						icon: 'success',
+						title: 'Party Created!',
+						text: `Party "${name}" has been created successfully.`,
+						timer: 1800,
+						showConfirmButton: false
+					});
+
+					loadCustomers();
+				} else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Failed to Create Party',
+						text: data.message || 'Validation error'
+					});
+				}
+			})
+			.catch(err => {
+				Swal.fire({ icon: 'error', title: 'Network Error', text: '' + err });
+			});
+		}
+
+		function deleteCustomer(id, name) {
+			if (confirm(`Are you sure you want to delete customer "${name}"?`)) {
+				fetch(`/api/v1/customers/${id}`, { method: 'DELETE' })
+					.then(res => res.json())
+					.then(data => {
+						if (data && data.success === 'true') {
+							alert("Customer deleted successfully!");
+							loadCustomers();
+						} else {
+							alert("Failed to delete customer: " + (data.message || 'Error'));
+						}
+					})
+					.catch(err => alert("Error deleting customer: " + err));
+			}
+		}
+
+		function exportCustomerCSV() {
+			if (!allCustomers.length) {
+				alert("No customers to export!");
+				return;
+			}
+			let csv = "ID,Name,Email,Mobile,GST,City,Status\n";
+			allCustomers.forEach(c => {
+				csv += `"${c.id}","${c.customerName || ''}","${c.email || ''}","${c.mobile || ''}","${c.gstNumber || ''}","${c.city || ''}","${c.status || ''}"\n`;
+			});
+			const blob = new Blob([csv], { type: 'text/csv' });
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.setAttribute('href', url);
+			a.setAttribute('download', 'customers.csv');
+			a.click();
+		}
+	</script>
+	</th:block>
+</body>
 </html>

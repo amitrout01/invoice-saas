@@ -1,61 +1,215 @@
 <!DOCTYPE html>
-
 <html xmlns:th="http://www.thymeleaf.org">
-
 <body>
 
 	<aside class="sidebar" th:fragment="sidebar">
-
 		<div class="logo">
-
-			<h3>Invoice SaaS</h3>
-
+			<h3><i class="bi bi-receipt-cutoff text-primary"></i> Invoice SaaS</h3>
 		</div>
 
-		<ul class="sidebar-menu">
+		<!-- Quick Action Button (Matches myBillBook's + Create Sales Invoice) -->
+		<div class="px-3 py-2">
+			<a th:href="@{/invoice/create}" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2 fw-semibold shadow-sm py-2" style="border-radius: 8px;">
+				<i class="bi bi-plus-lg"></i>
+				<span>Create Sales Invoice</span>
+			</a>
+		</div>
 
-			<li><a href="/dashboard"> <i class="bi bi-speedometer2"></i>
+		<ul class="sidebar-menu" id="mainSidebarMenu">
+			<!-- GENERAL SECTION -->
+			<li class="sidebar-section-title">GENERAL</li>
 
-					Dashboard
+			<li>
+				<a th:href="@{/dashboard}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/dashboard' ? 'active' : ''}">
+					<i class="bi bi-speedometer2"></i>
+					<span>Dashboard</span>
+				</a>
+			</li>
 
-			</a></li>
+			<!-- Parties Dropdown/Accordion -->
+			<li class="nav-item">
+				<a class="d-flex align-items-center justify-content-between" data-bs-toggle="collapse" href="#partiesSubmenu" role="button"
+				   th:aria-expanded="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/customers') or #httpServletRequest.requestURI.startsWith('/suppliers') or #httpServletRequest.requestURI.startsWith('/parties')) ? 'true' : 'false'}">
+					<div class="d-flex align-items-center gap-2">
+						<i class="bi bi-people"></i>
+						<span>Parties</span>
+					</div>
+					<i class="bi bi-chevron-down submenu-arrow fs-8"></i>
+				</a>
+				<div class="collapse" id="partiesSubmenu"
+				     th:classappend="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/customers') or #httpServletRequest.requestURI.startsWith('/suppliers') or #httpServletRequest.requestURI.startsWith('/parties')) ? 'show' : ''}">
+					<ul class="sidebar-submenu">
+						<li>
+							<a th:href="@{/customers}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/customers') ? 'active' : ''}">
+								<i class="bi bi-person-check"></i>
+								<span>Customers</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/suppliers}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/suppliers') ? 'active' : ''}">
+								<i class="bi bi-truck"></i>
+								<span>Suppliers</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</li>
 
-			<li><a href="/customers"> <i class="bi bi-people"></i>
+			<!-- Items / Inventory -->
+			<li>
+				<a th:href="@{/products}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/products') ? 'active' : ''}">
+					<i class="bi bi-box-seam"></i>
+					<span>Items (Inventory)</span>
+				</a>
+			</li>
 
-					Customers
+			<!-- SALES ACCORDION -->
+			<li class="sidebar-section-title mt-2">SALES</li>
+			<li class="nav-item">
+				<a class="d-flex align-items-center justify-content-between" data-bs-toggle="collapse" href="#salesSubmenu" role="button"
+				   th:aria-expanded="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/invoice') or #httpServletRequest.requestURI.startsWith('/quotations') or #httpServletRequest.requestURI.startsWith('/delivery-challans') or #httpServletRequest.requestURI.startsWith('/proforma') or #httpServletRequest.requestURI.startsWith('/sales-returns')) ? 'true' : 'false'}">
+					<div class="d-flex align-items-center gap-2">
+						<i class="bi bi-receipt"></i>
+						<span>Sales</span>
+					</div>
+					<i class="bi bi-chevron-down submenu-arrow fs-8"></i>
+				</a>
+				<div class="collapse" id="salesSubmenu"
+				     th:classappend="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/invoice') or #httpServletRequest.requestURI.startsWith('/quotations') or #httpServletRequest.requestURI.startsWith('/delivery-challans') or #httpServletRequest.requestURI.startsWith('/proforma') or #httpServletRequest.requestURI.startsWith('/sales-returns')) ? 'show' : ''}">
+					<ul class="sidebar-submenu">
+						<li>
+							<a th:href="@{/invoice}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/invoice' ? 'active' : ''}">
+								<i class="bi bi-file-earmark-text"></i>
+								<span>Sales Invoices</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/quotations}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/quotations') ? 'active' : ''}">
+								<i class="bi bi-chat-left-quote"></i>
+								<span>Quotation / Estimate</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/payments}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/payments' ? 'active' : ''}">
+								<i class="bi bi-arrow-down-left-circle text-success"></i>
+								<span>Payment In</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/sales-returns}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/sales-returns') ? 'active' : ''}">
+								<i class="bi bi-arrow-counterclockwise"></i>
+								<span>Sales Return</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/invoice}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/credit-notes' ? 'active' : ''}">
+								<i class="bi bi-file-earmark-minus"></i>
+								<span>Credit Note</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/delivery-challans}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/delivery-challans') ? 'active' : ''}">
+								<i class="bi bi-box-arrow-right"></i>
+								<span>Delivery Challan</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/proforma}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/proforma') ? 'active' : ''}">
+								<i class="bi bi-file-earmark-spreadsheet"></i>
+								<span>Proforma Invoice</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</li>
 
-			</a></li>
+			<!-- PURCHASES ACCORDION -->
+			<li class="sidebar-section-title mt-2">PURCHASES</li>
+			<li class="nav-item">
+				<a class="d-flex align-items-center justify-content-between" data-bs-toggle="collapse" href="#purchasesSubmenu" role="button"
+				   th:aria-expanded="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/purchases') or #httpServletRequest.requestURI.startsWith('/purchase-returns') or #httpServletRequest.requestURI.startsWith('/debit-notes') or #httpServletRequest.requestURI.startsWith('/purchase-orders')) ? 'true' : 'false'}">
+					<div class="d-flex align-items-center gap-2">
+						<i class="bi bi-bag-check"></i>
+						<span>Purchases</span>
+					</div>
+					<i class="bi bi-chevron-down submenu-arrow fs-8"></i>
+				</a>
+				<div class="collapse" id="purchasesSubmenu"
+				     th:classappend="${#httpServletRequest != null and (#httpServletRequest.requestURI.startsWith('/purchases') or #httpServletRequest.requestURI.startsWith('/purchase-returns') or #httpServletRequest.requestURI.startsWith('/debit-notes') or #httpServletRequest.requestURI.startsWith('/purchase-orders')) ? 'show' : ''}">
+					<ul class="sidebar-submenu">
+						<li>
+							<a th:href="@{/purchases}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/purchases' ? 'active' : ''}">
+								<i class="bi bi-bag-plus"></i>
+								<span>Purchase Invoices</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/payments}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/payments' ? 'active' : ''}">
+								<i class="bi bi-arrow-up-right-circle text-danger"></i>
+								<span>Payment Out</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/purchase-returns}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/purchase-returns') ? 'active' : ''}">
+								<i class="bi bi-arrow-return-left"></i>
+								<span>Purchase Return</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/debit-notes}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/debit-notes') ? 'active' : ''}">
+								<i class="bi bi-journal-text"></i>
+								<span>Debit Note</span>
+							</a>
+						</li>
+						<li>
+							<a th:href="@{/purchase-orders}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI.startsWith('/purchase-orders') ? 'active' : ''}">
+								<i class="bi bi-clipboard-check"></i>
+								<span>Purchase Orders</span>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</li>
 
-			<li><a href="/vendors"> <i class="bi bi-person-workspace"></i>
+			<!-- ACCOUNTING & REPORTS SECTION -->
+			<li class="sidebar-section-title mt-2">ACCOUNTING & SETTINGS</li>
 
-					Vendors
+			<li>
+				<a th:href="@{/expenses}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/expenses' ? 'active' : ''}">
+					<i class="bi bi-wallet2"></i>
+					<span>Expenses</span>
+				</a>
+			</li>
 
-			</a></li>
+			<li>
+				<a th:href="@{/reports}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/reports' ? 'active' : ''}">
+					<i class="bi bi-file-earmark-bar-graph"></i>
+					<span>Reports (GSTR & P&L)</span>
+				</a>
+			</li>
 
-			<li><a href="/products"> <i class="bi bi-box"></i> Products
+			<li>
+				<a th:href="@{/subscription}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/subscription' ? 'active' : ''}">
+					<i class="bi bi-star text-warning"></i>
+					<span>Plans & Upgrade</span>
+				</a>
+			</li>
 
-			</a></li>
+			<li style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px;">
+				<a th:href="@{/add_company}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/add_company' ? 'active' : ''}">
+					<i class="bi bi-gear"></i>
+					<span>Business Settings</span>
+				</a>
+			</li>
 
-			<li><a href="/invoice"> <i class="bi bi-receipt"></i>
-
-					Invoices
-
-			</a></li>
-
-			<li><a href="/reports"> <i class="bi bi-bar-chart"></i>
-
-					Reports
-
-			</a></li>
-
-			<li><a href="/settings"> <i class="bi bi-gear"></i> Settings
-
-			</a></li>
-
+			<li sec:authorize="hasRole('ADMIN')">
+				<a th:href="@{/admin/audit-logs}" th:classappend="${#httpServletRequest != null and #httpServletRequest.requestURI == '/admin/audit-logs' ? 'active' : ''}">
+					<i class="bi bi-shield-check text-info"></i>
+					<span>Audit Logs (Admin)</span>
+				</a>
+			</li>
 		</ul>
-
 	</aside>
 
 </body>
-
 </html>

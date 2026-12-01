@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Purchase Bills (खरीद)</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Purchases (Inventory Inward)','Home / Purchases')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Purchases Metrics Ribbon (myBillBook style) -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #6366f1 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Total Purchases</span>
+								<h4 class="fw-bold mb-0 text-dark mt-1" id="metricTotalPurchases">₹0.00</h4>
+							</div>
+							<div class="p-2 rounded-circle" style="background-color: #eef2ff; color: #6366f1;">
+								<i class="bi bi-bag-check fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #10b981 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Paid</span>
+								<h4 class="fw-bold mb-0 text-success mt-1" id="metricPurchasesPaid">₹0.00</h4>
+							</div>
+							<div class="bg-success-subtle p-2 rounded-circle text-success">
+								<i class="bi bi-check2-circle fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #ef4444 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Unpaid Balance</span>
+								<h4 class="fw-bold mb-0 text-danger mt-1" id="metricPurchasesUnpaid">₹0.00</h4>
+							</div>
+							<div class="bg-danger-subtle p-2 rounded-circle text-danger">
+								<i class="bi bi-clock-history fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #64748b !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Total Bills</span>
+								<h4 class="fw-bold mb-0 text-secondary mt-1" id="metricTotalBillsCount">0</h4>
+							</div>
+							<div class="bg-light p-2 rounded-circle text-secondary">
+								<i class="bi bi-files fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Toolbar -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="purchaseSearch" placeholder="Search by Bill # or Supplier..." onkeyup="filterPurchases()">
+					</div>
+				</div>
+
+				<div class="toolbar-right d-flex gap-2">
+					<a th:href="@{/purchases/create}" class="btn btn-primary">
+						<i class="bi bi-plus-lg"></i> Record Purchase Bill
+					</a>
+				</div>
+			</section>
+
+			<!-- Purchases Table -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Purchase Bill #</th>
+								<th>Supplier (Vendor)</th>
+								<th>Bill Date</th>
+								<th>Total (₹)</th>
+								<th>Paid (₹)</th>
+								<th>Balance Due (₹)</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="purchasesTableBody">
+							<tr>
+								<td colspan="9" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status"></div>
+									<p class="mt-2 text-muted">Loading purchase records...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="purchaseCountInfo" class="text-muted">Showing 0 purchase bills</div>
+				</div>
+			</section>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allPurchases = [];
+
+		document.addEventListener("DOMContentLoaded", function () {
+			loadPurchases();
+		});
+
+		function loadPurchases() {
+			fetch('/api/v1/purchases')
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && Array.isArray(data.data)) {
+						allPurchases = data.data;
+						renderPurchases(allPurchases);
+					} else {
+						showEmptyPurchases();
+					}
+				})
+				.catch(err => {
+					console.error("Error fetching purchases:", err);
+					showEmptyPurchases();
+				});
+		}
+
+		function renderPurchases(purchases) {
+			const tbody = document.getElementById("purchasesTableBody");
+			const countInfo = document.getElementById("purchaseCountInfo");
+
+			updatePurchaseMetrics(allPurchases);
+
+			if (!purchases || purchases.length === 0) {
+				showEmptyPurchases();
+				return;
+			}
+
+			tbody.innerHTML = "";
+			purchases.forEach((p, index) => {
+				const tr = document.createElement("tr");
+
+				let badgeClass = "bg-secondary";
+				if (p.status === 'Paid') badgeClass = "bg-success";
+				else if (p.status === 'Partial') badgeClass = "bg-warning text-dark";
+				else if (p.status === 'Unpaid') badgeClass = "bg-danger";
+
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td><strong>${p.purchaseBillNumber}</strong></td>
+					<td>${p.supplierName || 'Unknown'}</td>
+					<td>${p.purchaseDate || '-'}</td>
+					<td>₹${parseFloat(p.totalAmount || 0).toFixed(2)}</td>
+					<td>₹${parseFloat(p.paidAmount || 0).toFixed(2)}</td>
+					<td class="${p.balanceAmount > 0 ? 'text-danger fw-bold' : ''}">₹${parseFloat(p.balanceAmount || 0).toFixed(2)}</td>
+					<td><span class="badge ${badgeClass}">${p.status || 'Unpaid'}</span></td>
+					<td>
+						<div class="d-flex gap-2">
+							<a href="/ledger?type=supplier&id=${p.supplierId}" class="btn btn-sm btn-outline-info" title="Supplier Ledger">
+								<i class="bi bi-journal-text"></i>
+							</a>
+							<button class="btn btn-sm btn-outline-danger" onclick="deletePurchase(${p.id}, '${p.purchaseBillNumber}')" title="Delete">
+								<i class="bi bi-trash"></i>
+							</button>
+						</div>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${purchases.length} purchase bill(s)`;
+		}
+
+		function updatePurchaseMetrics(purchases) {
+			let totalPurchases = 0;
+			let totalPaid = 0;
+			let totalUnpaid = 0;
+
+			purchases.forEach(p => {
+				const tot = parseFloat(p.totalAmount || 0);
+				const paid = parseFloat(p.paidAmount || 0);
+				const bal = parseFloat(p.balanceAmount || 0);
+
+				totalPurchases += tot;
+				totalPaid += paid;
+				totalUnpaid += bal;
+			});
+
+			document.getElementById("metricTotalPurchases").textContent = '₹' + totalPurchases.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricPurchasesPaid").textContent = '₹' + totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricPurchasesUnpaid").textContent = '₹' + totalUnpaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricTotalBillsCount").textContent = purchases.length;
+		}
+
+		function showEmptyPurchases() {
+			const tbody = document.getElementById("purchasesTableBody");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="9" class="text-center py-5">
+						<i class="bi bi-bag-check text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Purchases Recorded Yet</h5>
+						<p class="text-muted">Record bills when you purchase stock from wholesalers. Stock will be auto-incremented.</p>
+						<a href="/purchases/create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Record Purchase Bill</a>
+					</td>
+				</tr>
+			`;
+			document.getElementById("purchaseCountInfo").textContent = "Showing 0 purchase bills";
+		}
+
+		function filterPurchases() {
+			const query = document.getElementById("purchaseSearch").value.toLowerCase();
+			const filtered = allPurchases.filter(p => 
+				(p.purchaseBillNumber && p.purchaseBillNumber.toLowerCase().includes(query)) ||
+				(p.supplierName && p.supplierName.toLowerCase().includes(query))
+			);
+			renderPurchases(filtered);
+		}
+
+		function deletePurchase(id, billNo) {
+			Swal.fire({
+				title: 'Delete Purchase Bill?',
+				html: `Are you sure you want to delete purchase bill <strong>${billNo}</strong>?<br><small class="text-muted">Stock added from this bill will be rolled back automatically.</small>`,
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#ef4444',
+				confirmButtonText: 'Yes, delete it'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					fetch(`/api/v1/purchases/${id}`, { method: 'DELETE' })
+						.then(res => res.json())
+						.then(data => {
+							if (data && data.success === 'true') {
+								Swal.fire({ icon: 'success', title: 'Deleted', text: 'Purchase bill deleted and inventory rolled back.', timer: 2000, showConfirmButton: false });
+								loadPurchases();
+							} else {
+								Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Failed to delete' });
+							}
+						});
+				}
+			});
+		}
+	</script>
+	</th:block>
+</body>
+</html>

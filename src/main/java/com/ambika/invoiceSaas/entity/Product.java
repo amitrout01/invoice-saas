@@ -2,20 +2,27 @@ package com.ambika.invoiceSaas.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import jakarta.persistence.UniqueConstraint;
+
 @Entity
-@Table(name = "products")
+@Table(name = "products", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_product_user_sku", columnNames = {"user_id", "sku"})
+})
 public class Product extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String sku;
 
     @Column(nullable = false)
@@ -43,6 +50,8 @@ public class Product extends BaseEntity {
     @Column(nullable = false)
     private Double gstPercentage;
 
+    private Double discountPercentage = 0.0;
+
     private String hsnCode;
 
     private Integer openingStock;
@@ -58,6 +67,10 @@ public class Product extends BaseEntity {
 
     @Column(nullable = false)
     private String status = "Active";
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     // Getters and Setters
     public Long getId() { return id; }
@@ -82,6 +95,8 @@ public class Product extends BaseEntity {
     public void setCostPrice(Double costPrice) { this.costPrice = costPrice; }
     public Double getGstPercentage() { return gstPercentage; }
     public void setGstPercentage(Double gstPercentage) { this.gstPercentage = gstPercentage; }
+    public Double getDiscountPercentage() { return discountPercentage; }
+    public void setDiscountPercentage(Double discountPercentage) { this.discountPercentage = discountPercentage; }
     public String getHsnCode() { return hsnCode; }
     public void setHsnCode(String hsnCode) { this.hsnCode = hsnCode; }
     public Integer getOpeningStock() { return openingStock; }
@@ -96,4 +111,7 @@ public class Product extends BaseEntity {
     public void setDescription(String description) { this.description = description; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

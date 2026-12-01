@@ -3,15 +3,23 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function fetchDashboardMetrics() {
-    fetch('/api/v1/dashboard')
+    fetch('/api/v1/dashboard', {
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
         .then(response => response.json())
         .then(data => {
-            if (data.success === "true") {
+            if (data && (data.success === "true" || data.status === "200")) {
                 const metrics = data.data;
-                document.querySelector(".dashboard-value:nth-child(2)").textContent = "₹" + metrics.totalRevenue;
-                document.querySelectorAll(".dashboard-value")[1].textContent = metrics.totalInvoices;
-                document.querySelectorAll(".dashboard-value")[2].textContent = metrics.totalCustomers;
-                document.querySelectorAll(".dashboard-value")[3].textContent = metrics.totalProducts;
+                if (metrics) {
+                    const revElem = document.querySelector(".dashboard-value:nth-child(2)");
+                    if (revElem) revElem.textContent = "₹" + (metrics.totalRevenue || 0);
+                    const values = document.querySelectorAll(".dashboard-value");
+                    if (values.length > 1) values[1].textContent = metrics.totalInvoices || 0;
+                    if (values.length > 2) values[2].textContent = metrics.totalCustomers || 0;
+                    if (values.length > 3) values[3].textContent = metrics.totalProducts || 0;
+                }
             }
         })
         .catch(error => console.error('Error fetching dashboard metrics:', error));

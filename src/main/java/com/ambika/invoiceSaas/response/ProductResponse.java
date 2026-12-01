@@ -8,9 +8,17 @@ public class ProductResponse {
 	private String sku;
 	private String productName;
 	private String category;
+	private String brand;
+	private String unit;
+	private String productType;
 	private Double sellingPrice;
+	private Double costPrice;
 	private Double gstPercentage;
+	private Double discountPercentage;
+	private String hsnCode;
 	private Integer stockQty;
+	private Integer reorderLevel;
+	private String description;
 	private String status;
 
 	public String getId() {
@@ -60,6 +68,30 @@ public class ProductResponse {
 	public void setGstPercentage(Double gstPercentage) {
 		this.gstPercentage = gstPercentage;
 	}
+
+	public String getBrand() { return brand; }
+	public void setBrand(String brand) { this.brand = brand; }
+
+	public String getUnit() { return unit; }
+	public void setUnit(String unit) { this.unit = unit; }
+
+	public String getProductType() { return productType; }
+	public void setProductType(String productType) { this.productType = productType; }
+
+	public Double getCostPrice() { return costPrice; }
+	public void setCostPrice(Double costPrice) { this.costPrice = costPrice; }
+
+	public Double getDiscountPercentage() { return discountPercentage; }
+	public void setDiscountPercentage(Double discountPercentage) { this.discountPercentage = discountPercentage; }
+
+	public String getHsnCode() { return hsnCode; }
+	public void setHsnCode(String hsnCode) { this.hsnCode = hsnCode; }
+
+	public Integer getReorderLevel() { return reorderLevel; }
+	public void setReorderLevel(Integer reorderLevel) { this.reorderLevel = reorderLevel; }
+
+	public String getDescription() { return description; }
+	public void setDescription(String description) { this.description = description; }
 
 	public Integer getStockQty() {
 		return stockQty;

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Suppliers Directory</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Suppliers (Vendors)','Home / Suppliers')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Toolbar -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="supplierSearch" placeholder="Search by name, company, phone..." onkeyup="filterSuppliers()">
+					</div>
+				</div>
+
+				<div class="toolbar-right d-flex gap-2">
+					<button class="btn btn-primary" onclick="openSupplierModal()">
+						<i class="bi bi-plus-lg"></i> Add Supplier
+					</button>
+				</div>
+			</section>
+
+			<!-- Suppliers Table -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Supplier / Vendor</th>
+								<th>Company Name</th>
+								<th>Contact No.</th>
+								<th>GSTIN</th>
+								<th>City</th>
+								<th>To Pay (Balance ₹)</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="suppliersTableBody">
+							<tr>
+								<td colspan="8" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status"></div>
+									<p class="mt-2 text-muted">Loading suppliers...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="supplierCountInfo" class="text-muted">Showing 0 suppliers</div>
+				</div>
+			</section>
+
+		</div>
+
+		<!-- Supplier Create/Edit Modal -->
+		<div class="modal fade" id="supplierModal" tabindex="-1">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content shadow border-0">
+					<div class="modal-header border-bottom">
+						<h5 class="modal-title fw-bold" id="supplierModalTitle"><i class="bi bi-truck me-2 text-primary"></i>Add New Supplier</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body p-4">
+						<form id="supplierForm">
+							<input type="hidden" id="editSupplierId">
+							<div class="row g-3">
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">Supplier Name *</label>
+									<input type="text" class="form-control" id="suppName" required placeholder="e.g. Ramesh Trading Co.">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">Company / Brand Name</label>
+									<input type="text" class="form-control" id="suppCompany" placeholder="e.g. Dell Wholesale Hub">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">Mobile Number *</label>
+									<input type="tel" class="form-control" id="suppMobile" required placeholder="e.g. 9876543210">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">Email Address</label>
+									<input type="email" class="form-control" id="suppEmail" placeholder="supplier@example.com">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">GSTIN Number</label>
+									<input type="text" class="form-control text-uppercase" id="suppGst" placeholder="e.g. 21ABCDE1234F1Z5">
+								</div>
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">City</label>
+									<input type="text" class="form-control" id="suppCity" placeholder="e.g. Cuttack">
+								</div>
+								<div class="col-12">
+									<label class="form-label fw-semibold">Address</label>
+									<input type="text" class="form-control" id="suppAddress" placeholder="Godown / Office address">
+								</div>
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer bg-light">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-primary px-4" onclick="saveSupplier()">Save Supplier</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allSuppliers = [];
+		let supplierModalInstance = null;
+
+		document.addEventListener("DOMContentLoaded", function () {
+			supplierModalInstance = new bootstrap.Modal(document.getElementById("supplierModal"));
+			loadSuppliers();
+		});
+
+		function loadSuppliers() {
+			fetch('/api/v1/suppliers')
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && Array.isArray(data.data)) {
+						allSuppliers = data.data;
+						renderSuppliers(allSuppliers);
+					} else {
+						showEmptySuppliers();
+					}
+				})
+				.catch(err => {
+					console.error("Error fetching suppliers:", err);
+					showEmptySuppliers();
+				});
+		}
+
+		function renderSuppliers(suppliers) {
+			const tbody = document.getElementById("suppliersTableBody");
+			const countInfo = document.getElementById("supplierCountInfo");
+
+			if (!suppliers || suppliers.length === 0) {
+				showEmptySuppliers();
+				return;
+			}
+
+			tbody.innerHTML = "";
+			suppliers.forEach((s, index) => {
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td><strong>${s.supplierName}</strong></td>
+					<td>${s.companyName || '-'}</td>
+					<td>${s.mobile}</td>
+					<td><code>${s.gstNumber || 'Unregistered'}</code></td>
+					<td>${s.city || '-'}</td>
+					<td class="${s.balanceDue > 0 ? 'text-danger fw-bold' : 'text-success'}">₹${parseFloat(s.balanceDue || 0).toFixed(2)}</td>
+					<td>
+						<div class="d-flex gap-2">
+							<a href="/ledger?type=supplier&id=${s.id}" class="btn btn-sm btn-outline-info" title="View Khata / Ledger">
+								<i class="bi bi-journal-text"></i> Ledger
+							</a>
+							<button class="btn btn-sm btn-outline-primary" onclick="editSupplier(${s.id})" title="Edit">
+								<i class="bi bi-pencil"></i>
+							</button>
+							<button class="btn btn-sm btn-outline-danger" onclick="deleteSupplier(${s.id}, '${s.supplierName}')" title="Delete">
+								<i class="bi bi-trash"></i>
+							</button>
+						</div>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${suppliers.length} supplier(s)`;
+		}
+
+		function showEmptySuppliers() {
+			const tbody = document.getElementById("suppliersTableBody");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="8" class="text-center py-5">
+						<i class="bi bi-truck text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Suppliers Found</h5>
+						<p class="text-muted">Add wholesale suppliers and vendors to record inventory purchases.</p>
+						<button class="btn btn-sm btn-primary" onclick="openSupplierModal()"><i class="bi bi-plus-lg"></i> Add Supplier</button>
+					</td>
+				</tr>
+			`;
+			document.getElementById("supplierCountInfo").textContent = "Showing 0 suppliers";
+		}
+
+		function filterSuppliers() {
+			const query = document.getElementById("supplierSearch").value.toLowerCase();
+			const filtered = allSuppliers.filter(s => 
+				(s.supplierName && s.supplierName.toLowerCase().includes(query)) ||
+				(s.companyName && s.companyName.toLowerCase().includes(query)) ||
+				(s.mobile && s.mobile.includes(query))
+			);
+			renderSuppliers(filtered);
+		}
+
+		function openSupplierModal() {
+			document.getElementById("editSupplierId").value = "";
+			document.getElementById("supplierForm").reset();
+			document.getElementById("supplierModalTitle").innerHTML = `<i class="bi bi-truck me-2 text-primary"></i>Add New Supplier`;
+			supplierModalInstance.show();
+		}
+
+		function editSupplier(id) {
+			const s = allSuppliers.find(x => x.id === id);
+			if (!s) return;
+			document.getElementById("editSupplierId").value = s.id;
+			document.getElementById("suppName").value = s.supplierName || '';
+			document.getElementById("suppCompany").value = s.companyName || '';
+			document.getElementById("suppMobile").value = s.mobile || '';
+			document.getElementById("suppEmail").value = s.email || '';
+			document.getElementById("suppGst").value = s.gstNumber || '';
+			document.getElementById("suppCity").value = s.city || '';
+			document.getElementById("suppAddress").value = s.address || '';
+			document.getElementById("supplierModalTitle").innerHTML = `<i class="bi bi-pencil me-2 text-primary"></i>Edit Supplier`;
+			supplierModalInstance.show();
+		}
+
+		function saveSupplier() {
+			const name = document.getElementById("suppName").value.trim();
+			const mobile = document.getElementById("suppMobile").value.trim();
+			if (!name || !mobile) {
+				Swal.fire({ icon: 'warning', title: 'Required Fields', text: 'Supplier name and mobile are required.' });
+				return;
+			}
+
+			const editId = document.getElementById("editSupplierId").value;
+			const payload = {
+				supplierName: name,
+				companyName: document.getElementById("suppCompany").value.trim(),
+				mobile: mobile,
+				email: document.getElementById("suppEmail").value.trim(),
+				gstNumber: document.getElementById("suppGst").value.trim(),
+				city: document.getElementById("suppCity").value.trim(),
+				address: document.getElementById("suppAddress").value.trim()
+			};
+
+			const url = editId ? `/api/v1/suppliers/${editId}` : '/api/v1/suppliers';
+			const method = editId ? 'PUT' : 'POST';
+
+			fetch(url, {
+				method: method,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				if (data && data.success === 'true') {
+					supplierModalInstance.hide();
+					Swal.fire({ icon: 'success', title: 'Success', text: 'Supplier saved successfully!', timer: 1800, showConfirmButton: false });
+					loadSuppliers();
+				} else {
+					Swal.fire({ icon: 'error', title: 'Save Failed', text: data.message || 'Error occurred' });
+				}
+			})
+			.catch(err => Swal.fire({ icon: 'error', title: 'Error', text: '' + err }));
+		}
+
+		function deleteSupplier(id, name) {
+			Swal.fire({
+				title: 'Delete Supplier?',
+				text: `Are you sure you want to delete supplier "${name}"?`,
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#ef4444',
+				confirmButtonText: 'Yes, delete'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					fetch(`/api/v1/suppliers/${id}`, { method: 'DELETE' })
+						.then(res => res.json())
+						.then(data => {
+							if (data && data.success === 'true') {
+								Swal.fire({ icon: 'success', title: 'Deleted', text: 'Supplier deleted successfully.', timer: 1800, showConfirmButton: false });
+								loadSuppliers();
+							} else {
+								Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Failed to delete' });
+							}
+						});
+				}
+			});
+		}
+	</script>
+	</th:block>
+</body>
+</html>

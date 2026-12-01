@@ -35,6 +35,8 @@ public class ProductRequest {
     @Min(0)
     private Double gstPercentage;
 
+    private Double discountPercentage = 0.0;
+
     private String hsnCode;
 
     private Integer openingStock;
@@ -61,6 +63,8 @@ public class ProductRequest {
     public void setCostPrice(Double costPrice) { this.costPrice = costPrice; }
     public Double getGstPercentage() { return gstPercentage; }
     public void setGstPercentage(Double gstPercentage) { this.gstPercentage = gstPercentage; }
+    public Double getDiscountPercentage() { return discountPercentage; }
+    public void setDiscountPercentage(Double discountPercentage) { this.discountPercentage = discountPercentage; }
     public String getHsnCode() { return hsnCode; }
     public void setHsnCode(String hsnCode) { this.hsnCode = hsnCode; }
     public Integer getOpeningStock() { return openingStock; }

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Record Purchase Bill</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Record Purchase (माल खरीद)','Purchases / New')}"></div>
+
+		<div class="container-fluid">
+
+			<div class="form-card">
+
+				<form id="purchaseCreateForm">
+
+					<h2>Purchase Details</h2>
+					<div class="form-grid">
+						<div class="form-group">
+							<label>Select Supplier (Vendor) *</label>
+							<select id="supplierId" name="supplierId" class="form-select" required>
+								<option value="">-- Choose Supplier --</option>
+							</select>
+							<small><a th:href="@{/suppliers}" target="_blank">+ Add New Supplier</a></small>
+						</div>
+
+						<div class="form-group">
+							<label>Supplier Bill No / Ref No</label>
+							<input type="text" id="purchaseBillNumber" name="purchaseBillNumber" placeholder="e.g. WH-8921 (Leave blank to auto-generate)">
+						</div>
+
+						<div class="form-group">
+							<label>Purchase Date *</label>
+							<input type="date" id="purchaseDate" name="purchaseDate" required>
+						</div>
+
+						<div class="form-group">
+							<label>Payment Due Date</label>
+							<input type="date" id="dueDate" name="dueDate">
+						</div>
+					</div>
+
+					<!-- Line Items Table -->
+					<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+						<h2>Inward Items (Stock Auto-Increments)</h2>
+						<button type="button" class="btn btn-sm btn-outline-primary" onclick="addPurchaseItemRow()">
+							<i class="bi bi-plus-lg"></i> Add Item Row
+						</button>
+					</div>
+
+					<div class="table-responsive">
+						<table class="table table-bordered align-middle">
+							<thead class="table-light">
+								<tr>
+									<th style="width: 250px;">Select Product (From Catalog)</th>
+									<th>Item Description *</th>
+									<th style="width: 110px;">Qty *</th>
+									<th style="width: 140px;">Cost Price (₹) *</th>
+									<th style="width: 120px;">GST %</th>
+									<th style="width: 140px;">Line Total (₹)</th>
+									<th style="width: 50px;"></th>
+								</tr>
+							</thead>
+							<tbody id="purchaseItemsBody"></tbody>
+						</table>
+					</div>
+
+					<!-- Bill Summary Calculation -->
+					<div class="row justify-content-end mt-4">
+						<div class="col-md-5">
+							<div class="p-3 bg-light rounded-3">
+								<div class="d-flex justify-content-between mb-2">
+									<span>Sub Total:</span>
+									<span id="displaySubTotal" class="fw-semibold">₹0.00</span>
+								</div>
+								<div class="d-flex justify-content-between mb-2">
+									<span>GST Tax Total:</span>
+									<span id="displayTaxTotal" class="fw-semibold">₹0.00</span>
+								</div>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<span>Discount:</span>
+									<input type="number" id="discountAmount" value="0" min="0" class="form-control form-control-sm text-end" style="width: 120px;" oninput="calculatePurchaseTotals()">
+								</div>
+								<hr>
+								<div class="d-flex justify-content-between mb-2">
+									<strong class="fs-5">Grand Total:</strong>
+									<strong id="displayGrandTotal" class="fs-5 text-primary">₹0.00</strong>
+								</div>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<span>Paid Amount:</span>
+									<input type="number" id="paidAmount" value="0" min="0" class="form-control form-control-sm text-end" style="width: 120px;" oninput="calculatePurchaseTotals()">
+								</div>
+								<div class="d-flex justify-content-between">
+									<span class="text-danger fw-semibold">Balance Due (To Pay):</span>
+									<span id="displayBalance" class="text-danger fw-bold">₹0.00</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="form-group mt-3">
+						<label>Notes / Remarks</label>
+						<textarea rows="2" id="notes" name="notes" placeholder="e.g. Received in good condition at main warehouse"></textarea>
+					</div>
+
+					<!-- Action Buttons -->
+					<div class="form-actions d-flex gap-3 mt-4">
+						<a th:href="@{/purchases}" class="btn btn-secondary">Cancel</a>
+						<button type="submit" id="savePurchaseBtn" class="btn btn-primary btn-lg">
+							<i class="bi bi-box-arrow-in-down me-1"></i> Save Purchase & Add to Stock
+						</button>
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let supplierList = [];
+		let productCatalog = [];
+		let itemCounter = 0;
+
+		document.addEventListener("DOMContentLoaded", function() {
+			document.getElementById("purchaseDate").value = new Date().toISOString().split('T')[0];
+			document.getElementById("dueDate").value = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
+
+			Promise.all([
+				fetch('/api/v1/suppliers').then(r => r.json()),
+				fetch('/api/v1/products').then(r => r.json())
+			]).then(([suppData, prodData]) => {
+				if (suppData && suppData.success === 'true') {
+					supplierList = suppData.data;
+					const select = document.getElementById("supplierId");
+					supplierList.forEach(s => {
+						const opt = document.createElement("option");
+						opt.value = s.id;
+						opt.textContent = `${s.supplierName} (${s.companyName || s.mobile})`;
+						select.appendChild(opt);
+					});
+				}
+				if (prodData && prodData.success === 'true') {
+					productCatalog = prodData.data;
+				}
+				addPurchaseItemRow();
+			});
+
+			document.getElementById("purchaseCreateForm").addEventListener("submit", function(e) {
+				e.preventDefault();
+				submitPurchase();
+			});
+		});
+
+		function addPurchaseItemRow() {
+			itemCounter++;
+			const tbody = document.getElementById("purchaseItemsBody");
+			const tr = document.createElement("tr");
+			tr.id = `row-${itemCounter}`;
+
+			let productOptions = '<option value="">-- Custom Item / Not in Catalog --</option>';
+			productCatalog.forEach(p => {
+				productOptions += `<option value="${p.id}" data-name="${p.productName}" data-price="${p.costPrice || p.sellingPrice || 0}" data-gst="${p.gstPercentage || 0}">${p.productName} (Code: ${p.sku})</option>`;
+			});
+
+			tr.innerHTML = `
+				<td>
+					<select class="form-select form-select-sm product-picker" onchange="onProductSelect(this, ${itemCounter})">
+						${productOptions}
+					</select>
+				</td>
+				<td>
+					<input type="text" class="form-control form-control-sm item-desc" placeholder="Item name" required>
+				</td>
+				<td>
+					<input type="number" class="form-control form-control-sm text-center item-qty" value="1" min="1" oninput="calculatePurchaseTotals()" required>
+				</td>
+				<td>
+					<input type="number" class="form-control form-control-sm text-end item-price" value="0.00" min="0" step="0.01" oninput="calculatePurchaseTotals()" required>
+				</td>
+				<td>
+					<select class="form-select form-select-sm item-gst" onchange="calculatePurchaseTotals()">
+						<option value="0">0%</option>
+						<option value="5">5%</option>
+						<option value="12">12%</option>
+						<option value="18" selected>18%</option>
+						<option value="28">28%</option>
+					</select>
+				</td>
+				<td class="text-end fw-semibold item-total">₹0.00</td>
+				<td class="text-center">
+					<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removePurchaseRow(${itemCounter})">
+						<i class="bi bi-x"></i>
+					</button>
+				</td>
+			`;
+			tbody.appendChild(tr);
+		}
+
+		function onProductSelect(selectElem, rowId) {
+			const tr = document.getElementById(`row-${rowId}`);
+			const selected = selectElem.options[selectElem.selectedIndex];
+			if (selectElem.value) {
+				tr.querySelector('.item-desc').value = selected.dataset.name;
+				tr.querySelector('.item-price').value = parseFloat(selected.dataset.price || 0).toFixed(2);
+				tr.querySelector('.item-gst').value = selected.dataset.gst || 0;
+			}
+			calculatePurchaseTotals();
+		}
+
+		function removePurchaseRow(rowId) {
+			const tbody = document.getElementById("purchaseItemsBody");
+			if (tbody.children.length > 1) {
+				const row = document.getElementById(`row-${rowId}`);
+				if (row) row.remove();
+				calculatePurchaseTotals();
+			} else {
+				alert("At least one purchase item is required!");
+			}
+		}
+
+		function calculatePurchaseTotals() {
+			let subtotal = 0;
+			let taxTotal = 0;
+			const rows = document.querySelectorAll("#purchaseItemsBody tr");
+
+			rows.forEach(tr => {
+				const qty = parseFloat(tr.querySelector('.item-qty').value) || 0;
+				const price = parseFloat(tr.querySelector('.item-price').value) || 0;
+				const gst = parseFloat(tr.querySelector('.item-gst').value) || 0;
+
+				const base = qty * price;
+				const tax = base * (gst / 100);
+				const total = base + tax;
+
+				tr.querySelector('.item-total').textContent = "₹" + total.toFixed(2);
+				subtotal += base;
+				taxTotal += tax;
+			});
+
+			const discount = parseFloat(document.getElementById("discountAmount").value) || 0;
+			const grandTotal = Math.max(0, (subtotal + taxTotal) - discount);
+			const paid = parseFloat(document.getElementById("paidAmount").value) || 0;
+			const balance = Math.max(0, grandTotal - paid);
+
+			document.getElementById("displaySubTotal").textContent = "₹" + subtotal.toFixed(2);
+			document.getElementById("displayTaxTotal").textContent = "₹" + taxTotal.toFixed(2);
+			document.getElementById("displayGrandTotal").textContent = "₹" + grandTotal.toFixed(2);
+			document.getElementById("displayBalance").textContent = "₹" + balance.toFixed(2);
+		}
+
+		function submitPurchase() {
+			const rows = document.querySelectorAll("#purchaseItemsBody tr");
+			const items = [];
+			rows.forEach(tr => {
+				const prodSelect = tr.querySelector('.product-picker');
+				items.push({
+					productId: prodSelect.value ? parseInt(prodSelect.value) : null,
+					description: tr.querySelector('.item-desc').value,
+					quantity: parseInt(tr.querySelector('.item-qty').value) || 1,
+					purchasePrice: parseFloat(tr.querySelector('.item-price').value) || 0,
+					gstPercentage: parseFloat(tr.querySelector('.item-gst').value) || 0
+				});
+			});
+
+			const payload = {
+				supplierId: parseInt(document.getElementById("supplierId").value),
+				purchaseBillNumber: document.getElementById("purchaseBillNumber").value.trim(),
+				purchaseDate: document.getElementById("purchaseDate").value,
+				dueDate: document.getElementById("dueDate").value,
+				discountAmount: parseFloat(document.getElementById("discountAmount").value) || 0,
+				paidAmount: parseFloat(document.getElementById("paidAmount").value) || 0,
+				notes: document.getElementById("notes").value,
+				items: items
+			};
+
+			const btn = document.getElementById("savePurchaseBtn");
+			btn.disabled = true;
+			btn.innerText = "Recording Purchase...";
+
+			fetch('/api/v1/purchases', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				btn.disabled = false;
+				btn.innerText = "Save Purchase & Add to Stock";
+
+				if (data && (data.success === 'true' || data.status === '201')) {
+					Swal.fire({
+						icon: 'success',
+						title: 'Purchase Recorded!',
+						text: 'Inventory stock has been automatically updated in your catalog.',
+						confirmButtonText: 'View Purchases'
+					}).then(() => {
+						window.location.href = "/purchases";
+					});
+				} else {
+					Swal.fire({ icon: 'error', title: 'Failed', text: data.message || 'Error recording purchase' });
+				}
+			})
+			.catch(err => {
+				btn.disabled = false;
+				btn.innerText = "Save Purchase & Add to Stock";
+				Swal.fire({ icon: 'error', title: 'Network Error', text: '' + err });
+			});
+		}
+	</script>
+	</th:block>
+</body>
+</html>

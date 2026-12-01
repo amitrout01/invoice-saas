@@ -39,6 +39,10 @@ public final class ResponseUtil {
 		return buildResponse(ApplicationConstant.STATUS_NOT_FOUND, ApplicationConstant.FAILURE, message, null);
 	}
 
+	public static <T> ApiResponse<T> conflict(String message) {
+		return buildResponse("409", ApplicationConstant.FAILURE, message, null);
+	}
+
 	public static <T> ApiResponse<T> serverError(String message) {
 		return buildResponse(ApplicationConstant.STATUS_INTERNAL_SERVER_ERROR, ApplicationConstant.FAILURE, message,
 				null);

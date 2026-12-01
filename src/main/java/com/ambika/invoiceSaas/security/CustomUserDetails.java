@@ -28,14 +28,21 @@ public class CustomUserDetails implements UserDetails {
 		return user.getEmail();
 	}
 
+	public String getMobileNumber() {
+		return user.getMobileNumber();
+	}
+
 	public User getUser() {
 		return user;
 	}
 
-	    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRoleName()));
-    }
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		if (user.getRole() == null || user.getRole().getRoleName() == null) {
+			return Collections.emptyList();
+		}
+		return Collections.singletonList(new SimpleGrantedAuthority(user.getRole().getRoleName()));
+	}
 
 	@Override
 	public String getPassword() {

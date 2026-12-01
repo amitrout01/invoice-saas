@@ -1,86 +1,271 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Company Details</title>
-    <link rel="stylesheet" th:href="@{/assets/css/add-company.css}">
+    <title>Business Profile - Invoice SaaS</title>
 </head>
 <body>
 
-    <div class="dashboard-wrapper">
-        
-        <div class="settings-card">
-            
-            <form th:action="@{/company/save}" method="post">
-                
-                <h3 class="section-title">Company Details</h3>
-                
-                <div class="form-grid">
-                    
-                    <div class="form-group">
-                        <label>Company Name <span class="required">*</span></label>
-                        <input type="text" name="companyName" placeholder="Enter company name" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Mobile Number <span class="required">*</span></label>
-                        <input type="text" name="mobileNumber" placeholder="Enter mobile number" required>
-                    </div>
+	<div layout:fragment="content">
 
-                    <div class="form-group">
-                        <label>PAN Number <span class="required">*</span></label>
-                        <input type="text" name="panNumber" placeholder="Enter PAN number" required>
-                    </div>
+		<div th:replace="~{fragments/page-header :: pageHeader('Business Profile','Settings / Company Profile')}"></div>
 
-                    <div class="form-group">
-                        <label>City</label>
-                        <input type="text" name="city" placeholder="Enter city">
-                    </div>
+		<div class="container-fluid">
 
-                    <div class="form-group">
-                        <label>State</label>
-                        <input type="text" name="state" placeholder="Enter state">
-                    </div>
+			<div class="row justify-content-center">
+				<div class="col-12 col-xl-10">
 
-                    <div class="form-group">
-                        <label>GST Number</label>
-                        <input type="text" name="gstNumber" placeholder="Enter GST number">
-                    </div>
+					<!-- Profile Hero Header Card -->
+					<div class="card border-0 p-4 mb-4 shadow-sm" style="border-radius: 14px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #ffffff;">
+						<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+							<div class="d-flex align-items-center gap-3">
+								<div class="p-3 bg-white bg-opacity-10 rounded-circle text-white d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+									<i class="bi bi-buildings-fill fs-3"></i>
+								</div>
+								<div>
+									<h4 class="fw-bold mb-1" id="heroCompanyName">Company Details</h4>
+									<p class="text-white-50 mb-0 small">This information appears automatically on your generated GST Invoices, Credit Notes & Receipts.</p>
+								</div>
+							</div>
+							<div>
+								<a th:href="@{/dashboard}" class="btn btn-outline-light btn-sm px-3 py-2">
+									<i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+								</a>
+							</div>
+						</div>
+					</div>
 
-                    <div class="form-group full-width">
-                        <label>Address <span class="required">*</span></label>
-                        <textarea name="address" rows="3" placeholder="Enter complete address" required></textarea>
-                    </div>
+					<!-- Main Settings Form Card -->
+					<div class="card border-0 shadow-sm p-4 p-md-5 mb-5" style="border-radius: 14px; background: #ffffff;">
 
-                </div>
+						<form id="companyForm" th:action="@{/company/save}" method="post">
 
-                <hr class="divider">
+							<!-- Section 1: Business Details -->
+							<div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+								<div class="d-flex align-items-center gap-2">
+									<i class="bi bi-shop text-primary fs-5"></i>
+									<h5 class="fw-bold mb-0 text-dark">Business Information</h5>
+								</div>
+								<!-- Logo Upload Widget -->
+								<div class="d-flex align-items-center gap-2">
+									<img id="logoPreviewImg" src="" alt="Logo" class="rounded border d-none" style="width: 48px; height: 48px; object-fit: contain;">
+									<label class="btn btn-sm btn-outline-primary mb-0" style="cursor: pointer;">
+										<i class="bi bi-image me-1"></i> Upload Shop Logo
+										<input type="file" id="logoFileInput" accept="image/*" class="d-none" onchange="handleLogoUpload(this)">
+									</label>
+								</div>
+							</div>
 
-                <h3 class="section-title">Bank Details</h3>
-                
-                <div class="form-grid">
-                    
-                    <div class="form-group">
-                        <label>Account No. <span class="required">*</span></label>
-                        <input type="text" name="accountNo" placeholder="Enter account number" required>
-                    </div>
+							<div class="row g-3 mb-4">
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">Company / Store Name <span class="text-danger">*</span></label>
+									<input type="text" class="form-control" id="companyName" name="companyName" placeholder="e.g. Ambika Enterprise" required>
+									<small class="text-muted">Printed as main header on bill</small>
+								</div>
 
-                    <div class="form-group">
-                        <label>IFSC Code</label>
-                        <input type="text" name="ifsc" placeholder="Enter IFSC code">
-                    </div>
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">Mobile Number <span class="text-danger">*</span></label>
+									<input type="tel" class="form-control" id="mobileNumber" name="mobileNumber" placeholder="e.g. 9876543210" required>
+									<small class="text-muted">Contact info for customers</small>
+								</div>
 
-                </div>
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">PAN Number <span class="text-danger">*</span></label>
+									<input type="text" class="form-control text-uppercase" id="panNumber" name="panNumber" placeholder="e.g. ABCDE1234F" required>
+									<small class="text-muted">Business / Proprietor PAN</small>
+								</div>
 
-                <div class="form-actions">
-                    <button type="submit" class="save-btn">Save Changes</button>
-                </div>
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">City</label>
+									<input type="text" class="form-control" id="city" name="city" placeholder="e.g. Baripada">
+								</div>
 
-            </form>
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">State</label>
+									<input type="text" class="form-control" id="state" name="state" placeholder="e.g. Odisha">
+								</div>
 
-        </div>
-    </div>
+								<div class="col-md-4">
+									<label class="form-label fw-semibold">GSTIN (GST Number)</label>
+									<input type="text" class="form-control text-uppercase" id="gstNumber" name="gstNumber" placeholder="e.g. 21ABCDE1234F1Z5">
+									<small class="text-muted">Leave empty if non-GST store</small>
+								</div>
 
+								<div class="col-12">
+									<label class="form-label fw-semibold">Complete Store / Office Address <span class="text-danger">*</span></label>
+									<textarea class="form-control" id="address" name="address" rows="3" placeholder="Enter complete office or shop address with landmark & PIN" required></textarea>
+								</div>
+							</div>
+
+							<!-- Section 2: Bank Details -->
+							<div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom pt-3">
+								<i class="bi bi-bank2 text-primary fs-5"></i>
+								<h5 class="fw-bold mb-0 text-dark">Bank Details (Printed on Invoices for Payments)</h5>
+							</div>
+
+							<div class="row g-3 mb-4">
+								<div class="col-md-3">
+									<label class="form-label fw-semibold">Bank Name</label>
+									<input type="text" class="form-control" id="bankName" name="bankName" placeholder="e.g. State Bank of India">
+								</div>
+
+								<div class="col-md-3">
+									<label class="form-label fw-semibold">Account Number <span class="text-danger">*</span></label>
+									<input type="text" class="form-control" id="accountNo" name="accountNo" placeholder="Enter bank account number" required>
+								</div>
+
+								<div class="col-md-3">
+									<label class="form-label fw-semibold">IFSC Code</label>
+									<input type="text" class="form-control text-uppercase" id="ifsc" name="ifsc" placeholder="e.g. SBIN0001234">
+								</div>
+
+								<div class="col-md-3">
+									<label class="form-label fw-semibold">UPI ID (For Dynamic QR)</label>
+									<input type="text" class="form-control" id="upiId" name="upiId" placeholder="e.g. yourshop@upi">
+									<small class="text-muted">Used to print Scan-to-Pay QR on Bill</small>
+								</div>
+							</div>
+
+							<!-- Section 3: Digital Signature & Stamp -->
+							<div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom pt-3">
+								<div class="d-flex align-items-center gap-2">
+									<i class="bi bi-pen text-primary fs-5"></i>
+									<h5 class="fw-bold mb-0 text-dark">Authorized Signatory / Stamp</h5>
+								</div>
+								<!-- Signature Upload Widget -->
+								<div class="d-flex align-items-center gap-2">
+									<img id="sigPreviewImg" src="" alt="Signature" class="rounded border d-none" style="width: 80px; height: 40px; object-fit: contain; background: #fff;">
+									<label class="btn btn-sm btn-outline-secondary mb-0" style="cursor: pointer;">
+										<i class="bi bi-upload me-1"></i> Upload Signature / Stamp
+										<input type="file" id="sigFileInput" accept="image/*" class="d-none" onchange="handleSignatureUpload(this)">
+									</label>
+								</div>
+							</div>
+
+							<!-- Hidden fields for logo and signature -->
+							<input type="hidden" id="logoUrl" name="logoUrl">
+							<input type="hidden" id="signatureUrl" name="signatureUrl">
+
+							<!-- Actions -->
+							<div class="d-flex align-items-center justify-content-between pt-3 border-top mt-4">
+								<span class="text-muted small"><i class="bi bi-shield-check text-success me-1"></i> Data stored securely under your account</span>
+								<button type="submit" id="saveBtn" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm">
+									<i class="bi bi-check-circle me-1"></i> Save Company Details
+								</button>
+							</div>
+
+						</form>
+
+					</div>
+
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+    <script>
+        // Fetch existing company details to pre-fill dynamically
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/v1/company')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && (data.success === 'true' || data.status === '200') && data.data) {
+                        const comp = data.data;
+                        if (comp.companyName) {
+                            document.getElementById('companyName').value = comp.companyName;
+                            document.getElementById('heroCompanyName').textContent = comp.companyName;
+                        }
+                        if (comp.mobileNumber) document.getElementById('mobileNumber').value = comp.mobileNumber;
+                        if (comp.panNumber) document.getElementById('panNumber').value = comp.panNumber;
+                        if (comp.city) document.getElementById('city').value = comp.city;
+                        if (comp.state) document.getElementById('state').value = comp.state;
+                        if (comp.gstNumber) document.getElementById('gstNumber').value = comp.gstNumber;
+                        if (comp.address) document.getElementById('address').value = comp.address;
+                        if (comp.bankName) document.getElementById('bankName').value = comp.bankName;
+                        if (comp.accountNo) document.getElementById('accountNo').value = comp.accountNo;
+                        if (comp.ifsc) document.getElementById('ifsc').value = comp.ifsc;
+                        if (comp.upiId) document.getElementById('upiId').value = comp.upiId;
+                        if (comp.logoUrl) {
+                            const img = document.getElementById('logoPreviewImg');
+                            img.src = comp.logoUrl;
+                            img.classList.remove('d-none');
+                            document.getElementById('logoUrl').value = comp.logoUrl;
+                        }
+                        if (comp.signatureUrl) {
+                            const sigImg = document.getElementById('sigPreviewImg');
+                            sigImg.src = comp.signatureUrl;
+                            sigImg.classList.remove('d-none');
+                            document.getElementById('signatureUrl').value = comp.signatureUrl;
+                        }
+                        const saveBtn = document.getElementById('saveBtn');
+                        if (saveBtn) saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update Company Details';
+                    }
+                })
+                .catch(err => console.log('No prior company profile found, new registration.'));
+        });
+
+        function handleLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Logo image must be under 2MB');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    // Set hidden input value immediately so form submission always includes it
+                    const logoField = document.getElementById('logoUrl');
+                    if (logoField) logoField.value = base64;
+                    const img = document.getElementById('logoPreviewImg');
+                    if (img) {
+                        img.src = base64;
+                        img.classList.remove('d-none');
+                    }
+                    // Also background sync via REST endpoint
+                    fetch('/api/v1/company/logo', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ logoData: base64 })
+                    }).catch(e => console.log('Background logo sync:', e));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleSignatureUpload(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Signature image must be under 2MB');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    // Set hidden input value immediately so form submission always includes it
+                    const sigField = document.getElementById('signatureUrl');
+                    if (sigField) sigField.value = base64;
+                    const img = document.getElementById('sigPreviewImg');
+                    if (img) {
+                        img.src = base64;
+                        img.classList.remove('d-none');
+                    }
+                    // Also background sync via REST endpoint
+                    fetch('/api/v1/company/signature', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ signatureData: base64 })
+                    }).catch(e => console.log('Background signature sync:', e));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+	</th:block>
 </body>
 </html>

@@ -1,97 +1,84 @@
 package com.ambika.invoiceSaas.response;
 
-import com.ambika.invoiceSaas.entity.Invoice;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class InvoiceResponse {
 
-	private String id;
-	private String invoiceNumber;
-	private String customerName;
-	private LocalDate invoiceDate;
-	private LocalDate dueDate;
-	private Double totalAmount;
-	private Double paidAmount;
-	private Double balanceAmount;
-	private String status;
+    private String id;
+    private String invoiceNumber;
+    private Long customerId;
+    private String customerName;
+    private String customerEmail;
+    private String customerMobile;
+    private String customerGst;
+    private LocalDate invoiceDate;
+    private LocalDate dueDate;
+    private Double subTotal;
+    private Double taxAmount;
+    private Double discountAmount;
+    private Double totalAmount;
+    private Double paidAmount;
+    private Double balanceAmount;
+    private String status;
+    private String notes;
 
-	public String getId() {
-		return id;
-	}
+    private List<InvoiceItemResponse> items = new ArrayList<>();
 
-	public void setId(String id) {
-		this.id = id;
-	}
+    public InvoiceResponse() {}
 
-	public String getInvoiceNumber() {
-		return invoiceNumber;
-	}
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-	public void setInvoiceNumber(String invoiceNumber) {
-		this.invoiceNumber = invoiceNumber;
-	}
+    public String getInvoiceNumber() { return invoiceNumber; }
+    public void setInvoiceNumber(String invoiceNumber) { this.invoiceNumber = invoiceNumber; }
 
-	public String getCustomerName() {
-		return customerName;
-	}
+    public Long getCustomerId() { return customerId; }
+    public void setCustomerId(Long customerId) { this.customerId = customerId; }
 
-	public void setCustomerName(String customerName) {
-		this.customerName = customerName;
-	}
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
 
-	public LocalDate getInvoiceDate() {
-		return invoiceDate;
-	}
+    public String getCustomerEmail() { return customerEmail; }
+    public void setCustomerEmail(String customerEmail) { this.customerEmail = customerEmail; }
 
-	public void setInvoiceDate(LocalDate invoiceDate) {
-		this.invoiceDate = invoiceDate;
-	}
+    public String getCustomerMobile() { return customerMobile; }
+    public void setCustomerMobile(String customerMobile) { this.customerMobile = customerMobile; }
 
-	public LocalDate getDueDate() {
-		return dueDate;
-	}
+    public String getCustomerGst() { return customerGst; }
+    public void setCustomerGst(String customerGst) { this.customerGst = customerGst; }
 
-	public void setDueDate(LocalDate dueDate) {
-		this.dueDate = dueDate;
-	}
+    public LocalDate getInvoiceDate() { return invoiceDate; }
+    public void setInvoiceDate(LocalDate invoiceDate) { this.invoiceDate = invoiceDate; }
 
-	public Double getTotalAmount() {
-		return totalAmount;
-	}
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
 
-	public void setTotalAmount(Double totalAmount) {
-		this.totalAmount = totalAmount;
-	}
+    public Double getSubTotal() { return subTotal; }
+    public void setSubTotal(Double subTotal) { this.subTotal = subTotal; }
 
-	public Double getPaidAmount() {
-		return paidAmount;
-	}
+    public Double getTaxAmount() { return taxAmount; }
+    public void setTaxAmount(Double taxAmount) { this.taxAmount = taxAmount; }
 
-	public void setPaidAmount(Double paidAmount) {
-		this.paidAmount = paidAmount;
-	}
+    public Double getDiscountAmount() { return discountAmount; }
+    public void setDiscountAmount(Double discountAmount) { this.discountAmount = discountAmount; }
 
-	public Double getBalanceAmount() {
-		return balanceAmount;
-	}
+    public Double getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(Double totalAmount) { this.totalAmount = totalAmount; }
 
-	public void setBalanceAmount(Double balanceAmount) {
-		this.balanceAmount = balanceAmount;
-	}
+    public Double getPaidAmount() { return paidAmount; }
+    public void setPaidAmount(Double paidAmount) { this.paidAmount = paidAmount; }
 
-	public String getStatus() {
-		return status;
-	}
+    public Double getBalanceAmount() { return balanceAmount; }
+    public void setBalanceAmount(Double balanceAmount) { this.balanceAmount = balanceAmount; }
 
-	public void setStatus(String status) {
-		this.status = status;
-	}
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
-	@Override
-	public String toString() {
-		return "InvoiceResponse [id=" + id + ", invoiceNumber=" + invoiceNumber + ", customerName=" + customerName
-				+ ", invoiceDate=" + invoiceDate + ", dueDate=" + dueDate + ", totalAmount=" + totalAmount
-				+ ", paidAmount=" + paidAmount + ", balanceAmount=" + balanceAmount + ", status=" + status + "]";
-	}
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
 
+    public List<InvoiceItemResponse> getItems() { return items; }
+    public void setItems(List<InvoiceItemResponse> items) { this.items = items; }
 }

@@ -1,0 +1,15 @@
+# Copy this file to `application-local.properties` and fill in your local credentials.
+# `application-local.properties` is gitignored and loaded automatically when running locally.
+
+spring.datasource.url=jdbc:mysql://localhost:3306/invoice_saas
+spring.datasource.username=your_mysql_username
+spring.datasource.password=your_mysql_password
+spring.jpa.show-sql=true
+
+# Minimum 32-character secret key for HS256/HS512 JWT signing
+jwt.secret-key=your-strong-256-bit-jwt-secret-key-here
+
+# Optional: TextBee SMS Gateway credentials (if blank, OTPs are logged in console for local dev)
+textbee.api-key=
+textbee.device-id=
+textbee.base-url=https://api.textbee.dev/api/v1

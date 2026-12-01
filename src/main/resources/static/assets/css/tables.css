@@ -1,7 +1,7 @@
 .table {
 	background: white;
 	border-radius: 12px;
-	overflow: hidden;
+	overflow: visible !important;
 }
 
 .table thead {

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Expenses (दुकान के खर्चे)</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .metric-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 4px solid #ef4444;
+        }
+        .metric-card.blue { border-left-color: #3b82f6; }
+        .metric-card.teal { border-left-color: #06b6d4; }
+        .metric-card small { font-weight: 600; color: #64748b; font-size: 0.8rem; text-transform: uppercase; }
+        .metric-card h3 { font-size: 1.6rem; font-weight: 700; margin-top: 5px; }
+        .badge-cat { font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Business Expenses (दुकान के खर्चे)','Home / Expenses')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Metric Cards -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-4">
+					<div class="metric-card">
+						<small>TOTAL EXPENSES (कुल खर्चे)</small>
+						<h3 class="text-danger" id="totalExpenseAmount">₹ 0.00</h3>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="metric-card blue">
+						<small>EXPENSE ENTRIES (कुल प्रविष्टियाँ)</small>
+						<h3 class="text-primary" id="totalEntriesCount">0</h3>
+					</div>
+				</div>
+				<div class="col-md-4">
+					<div class="metric-card teal">
+						<small>PRIMARY PAYMENT MODE</small>
+						<h3 class="text-info" id="primaryModeText">Cash / UPI</h3>
+					</div>
+				</div>
+			</div>
+
+			<!-- Toolbar -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="expenseSearch" placeholder="Search by description or category..." onkeyup="filterExpenses()">
+					</div>
+				</div>
+
+				<div class="toolbar-right d-flex gap-2">
+					<button class="btn btn-primary" onclick="openExpenseModal()">
+						<i class="bi bi-plus-lg"></i> Add Expense (खर्चा जोड़ें)
+					</button>
+				</div>
+			</section>
+
+			<!-- Expenses Table -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>Voucher #</th>
+								<th>Date</th>
+								<th>Category</th>
+								<th>Payment Mode</th>
+								<th>Description / Note</th>
+								<th class="text-end">Amount</th>
+								<th class="text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody id="expenseTableBody">
+							<tr>
+								<td colspan="7" class="text-center py-4 text-muted">Loading expenses...</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+
+		<!-- Add Expense Modal -->
+		<div class="modal fade" id="expenseModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header bg-danger text-white">
+						<h5 class="modal-title text-white"><i class="bi bi-wallet2 me-2"></i>Record New Expense (खर्चा जोड़ें)</h5>
+						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+					</div>
+					<div class="modal-body">
+						<form id="expenseForm">
+							<div class="mb-3">
+								<label class="form-label fw-bold">Expense Category *</label>
+								<select class="form-select" id="expCategory" required>
+									<option value="Rent">Shop / Office Rent (दुकान का किराया)</option>
+									<option value="Electricity">Electricity / Utility (बिजली बिल)</option>
+									<option value="Staff Salary">Staff / Labour Salary (कर्मचारी वेतन)</option>
+									<option value="Tea & Refreshment">Tea & Snacks (चाय-नाश्ता)</option>
+									<option value="Transport & Freight">Transport & Freight (भाड़ा / ढुलाई)</option>
+									<option value="Maintenance">Maintenance & Repairs (मरम्मत)</option>
+									<option value="Marketing & Printing">Marketing / Printing (प्रचार / छपाई)</option>
+									<option value="Other">Other Expenses (अन्य खर्चे)</option>
+								</select>
+							</div>
+
+							<div class="row">
+								<div class="col-md-6 mb-3">
+									<label class="form-label fw-bold">Amount (₹) *</label>
+									<input type="number" step="0.01" min="0.01" class="form-control" id="expAmount" required placeholder="0.00">
+								</div>
+								<div class="col-md-6 mb-3">
+									<label class="form-label fw-bold">Expense Date *</label>
+									<input type="date" class="form-control" id="expDate" required>
+								</div>
+							</div>
+
+							<div class="mb-3">
+								<label class="form-label fw-bold">Payment Mode</label>
+								<select class="form-select" id="expMode">
+									<option value="CASH">Cash (नकद)</option>
+									<option value="UPI">UPI / GPay / PhonePe</option>
+									<option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
+									<option value="CHEQUE">Cheque</option>
+								</select>
+							</div>
+
+							<div class="mb-3">
+								<label class="form-label fw-bold">Description / Remarks</label>
+								<textarea class="form-control" id="expDesc" rows="2" placeholder="e.g. November month rent, Tea for guests..."></textarea>
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-danger" onclick="submitExpense()"><i class="bi bi-check2-circle me-1"></i> Save Expense</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			let expensesData = [];
+			let expenseModalInstance = null;
+
+			document.addEventListener("DOMContentLoaded", () => {
+				const modalEl = document.getElementById('expenseModal');
+				if (modalEl && typeof bootstrap !== 'undefined') {
+					expenseModalInstance = new bootstrap.Modal(modalEl);
+				}
+				const dateEl = document.getElementById('expDate');
+				if (dateEl) {
+					dateEl.value = new Date().toISOString().split('T')[0];
+				}
+				fetchExpenses();
+			});
+
+			function openExpenseModal() {
+				document.getElementById('expenseForm').reset();
+				document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+				if (!expenseModalInstance) {
+					expenseModalInstance = new bootstrap.Modal(document.getElementById('expenseModal'));
+				}
+				expenseModalInstance.show();
+			}
+
+			async function fetchExpenses() {
+				try {
+					const res = await fetch('/api/v1/expenses');
+					const data = await res.json();
+					if (res.ok && (data.success === 'true' || data.status === '200' || data.status === 200)) {
+						expensesData = data.data || [];
+						renderExpenses(expensesData);
+					} else {
+						showEmpty("No expenses recorded yet.");
+					}
+				} catch (e) {
+					console.error("Fetch error:", e);
+					showEmpty("Failed to load expenses from server.");
+				}
+			}
+
+			function renderExpenses(list) {
+				const tbody = document.getElementById('expenseTableBody');
+				tbody.innerHTML = '';
+
+				if (!list || list.length === 0) {
+					tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-wallet2 display-6 d-block mb-2 text-secondary"></i>No expenses recorded yet. Click "Add Expense" to start!</td></tr>';
+					document.getElementById('totalExpenseAmount').innerText = '₹ 0.00';
+					document.getElementById('totalEntriesCount').innerText = '0';
+					return;
+				}
+
+				let total = 0;
+				list.forEach(exp => {
+					total += Number(exp.amount || 0);
+					const tr = document.createElement('tr');
+					tr.innerHTML = `
+						<td><strong class="text-secondary">${exp.expenseNumber}</strong></td>
+						<td>${exp.expenseDate}</td>
+						<td><span class="badge-cat">${exp.category}</span></td>
+						<td><span class="badge bg-light text-dark border">${exp.paymentMode}</span></td>
+						<td>${exp.description || '<span class="text-muted fst-italic">No note</span>'}</td>
+						<td class="text-end fw-bold text-danger">₹ ${Number(exp.amount).toFixed(2)}</td>
+						<td class="text-center">
+							<button class="btn btn-sm btn-outline-danger" onclick="deleteExpenseItem(${exp.id})" title="Delete"><i class="bi bi-trash"></i></button>
+						</td>
+					`;
+					tbody.appendChild(tr);
+				});
+
+				document.getElementById('totalExpenseAmount').innerText = '₹ ' + total.toLocaleString('en-IN', {minimumFractionDigits: 2});
+				document.getElementById('totalEntriesCount').innerText = list.length;
+			}
+
+			function filterExpenses() {
+				const q = document.getElementById('expenseSearch').value.toLowerCase();
+				const filtered = expensesData.filter(e => 
+					(e.category && e.category.toLowerCase().includes(q)) || 
+					(e.description && e.description.toLowerCase().includes(q)) ||
+					(e.expenseNumber && e.expenseNumber.toLowerCase().includes(q))
+				);
+				renderExpenses(filtered);
+			}
+
+			async function submitExpense() {
+				const category = document.getElementById('expCategory').value;
+				const amount = document.getElementById('expAmount').value;
+				const expenseDate = document.getElementById('expDate').value;
+				const paymentMode = document.getElementById('expMode').value;
+				const description = document.getElementById('expDesc').value;
+
+				if (!amount || amount <= 0) {
+					Swal.fire('Required', 'Please enter a valid expense amount', 'warning');
+					return;
+				}
+
+				try {
+					const res = await fetch('/api/v1/expenses', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ category, amount, expenseDate, paymentMode, description })
+					});
+					const data = await res.json();
+					if (res.ok && (data.success === 'true' || data.status === '200' || data.status === 200)) {
+						if (expenseModalInstance) expenseModalInstance.hide();
+						Swal.fire('Success', 'Expense recorded successfully!', 'success');
+						fetchExpenses();
+					} else {
+						Swal.fire('Error', data.message || 'Failed to save expense', 'error');
+					}
+				} catch (e) {
+					Swal.fire('Error', 'Server connection error', 'error');
+				}
+			}
+
+			async function deleteExpenseItem(id) {
+				const confirm = await Swal.fire({
+					title: 'Delete Expense?',
+					text: 'Are you sure you want to remove this expense entry?',
+					icon: 'warning',
+					showCancelButton: true,
+					confirmButtonColor: '#d33',
+					confirmButtonText: 'Yes, Delete'
+				});
+
+				if (confirm.isConfirmed) {
+					try {
+						const res = await fetch(`/api/v1/expenses/${id}`, { method: 'DELETE' });
+						const data = await res.json();
+						if (res.ok && (data.success === 'true' || data.status === '200' || data.status === 200)) {
+							Swal.fire('Deleted!', 'Expense has been removed.', 'success');
+							fetchExpenses();
+						} else {
+							Swal.fire('Error', data.message || 'Failed to delete', 'error');
+						}
+					} catch (e) {
+						Swal.fire('Error', 'Failed to connect to server', 'error');
+					}
+				}
+			}
+
+			function showEmpty(msg) {
+				document.getElementById('expenseTableBody').innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${msg}</td></tr>`;
+			}
+		</script>
+	</div>
+
+</body>
+</html>

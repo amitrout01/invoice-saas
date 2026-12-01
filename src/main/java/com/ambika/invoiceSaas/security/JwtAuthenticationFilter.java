@@ -4,6 +4,7 @@ import com.ambika.invoiceSaas.constant.SecurityConstant;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
@@ -38,16 +39,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			@NonNull FilterChain filterChain) throws ServletException, IOException {
 
 		try {
+			String token = null;
 
+			// 1. Check Authorization Bearer Header
 			final String authorizationHeader = request.getHeader(SecurityConstant.AUTHORIZATION);
+			if (authorizationHeader != null && authorizationHeader.startsWith(SecurityConstant.BEARER)) {
+				token = authorizationHeader.substring(SecurityConstant.BEARER.length()).trim();
+			}
 
-			if (authorizationHeader == null || !authorizationHeader.startsWith(SecurityConstant.BEARER)) {
+			// 2. Fallback to HttpOnly Secure Cookie
+			if (token == null && request.getCookies() != null) {
+				for (Cookie cookie : request.getCookies()) {
+					if ("jwtToken".equals(cookie.getName()) || "accessToken".equals(cookie.getName())) {
+						token = cookie.getValue();
+						break;
+					}
+				}
+			}
 
+			if (token == null || token.isEmpty()) {
 				filterChain.doFilter(request, response);
 				return;
 			}
-
-			String token = authorizationHeader.substring(SecurityConstant.BEARER.length());
 
 			String username = jwtService.extractUsername(token);
 

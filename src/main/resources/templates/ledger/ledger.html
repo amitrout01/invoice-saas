@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Party Ledger & Statement</title>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Party Ledger (खाता विवरण)','Home / Ledger')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Statement Header Card -->
+			<div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 14px;">
+				<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+					<div>
+						<span class="badge bg-primary px-3 py-1 mb-2" id="ledgerPartyType">Party</span>
+						<h3 class="fw-bold mb-1 text-dark" id="ledgerPartyName">Loading...</h3>
+						<div class="text-muted small" id="ledgerPartyDetails">-</div>
+					</div>
+					<div class="d-flex gap-3 text-end">
+						<div class="p-3 bg-light rounded-3">
+							<small class="text-muted d-block">Total Billed</small>
+							<strong class="fs-5 text-dark" id="ledgerTotalBilled">₹0.00</strong>
+						</div>
+						<div class="p-3 bg-light rounded-3">
+							<small class="text-muted d-block">Total Settled</small>
+							<strong class="fs-5 text-success" id="ledgerTotalPaid">₹0.00</strong>
+						</div>
+						<div class="p-3 bg-danger bg-opacity-10 rounded-3 border border-danger border-opacity-25">
+							<small class="text-danger fw-semibold d-block">Closing Balance Due</small>
+							<strong class="fs-4 text-danger fw-bold" id="ledgerClosingBalance">₹0.00</strong>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Ledger Transactions Table -->
+			<div class="card border-0 shadow-sm p-4" style="border-radius: 14px;">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Transaction History</h5>
+					<button class="btn btn-sm btn-outline-success" onclick="shareLedgerWhatsApp()">
+						<i class="bi bi-whatsapp me-1"></i> Send Statement on WhatsApp
+					</button>
+				</div>
+
+				<div class="table-responsive">
+					<table class="table table-bordered align-middle">
+						<thead class="table-light">
+							<tr>
+								<th>Date</th>
+								<th>Transaction Type</th>
+								<th>Ref / Invoice #</th>
+								<th class="text-end">Debit (₹)</th>
+								<th class="text-end">Credit (₹)</th>
+								<th class="text-end">Running Balance (₹)</th>
+								<th>Notes</th>
+							</tr>
+						</thead>
+						<tbody id="ledgerTableBody">
+							<tr><td colspan="7" class="text-center py-4 text-muted">Loading ledger entries...</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let currentLedger = null;
+
+		document.addEventListener("DOMContentLoaded", function() {
+			const params = new URLSearchParams(window.location.search);
+			const type = params.get('type') || 'customer';
+			const id = params.get('id');
+
+			if (!id) {
+				Swal.fire({ icon: 'warning', title: 'Party Missing', text: 'No Party ID provided.' });
+				return;
+			}
+
+			const url = type === 'supplier' ? `/api/v1/ledger/supplier/${id}` : `/api/v1/ledger/customer/${id}`;
+
+			fetch(url)
+				.then(r => r.json())
+				.then(data => {
+					if (data && data.success === 'true' && data.data) {
+						currentLedger = data.data;
+						renderLedger(currentLedger);
+					} else {
+						Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Unable to load statement' });
+					}
+				})
+				.catch(err => Swal.fire({ icon: 'error', title: 'Network Error', text: '' + err }));
+		});
+
+		function renderLedger(ledger) {
+			document.getElementById("ledgerPartyType").textContent = ledger.partyType;
+			document.getElementById("ledgerPartyName").textContent = ledger.partyName;
+			document.getElementById("ledgerPartyDetails").textContent = `Phone: ${ledger.mobile || 'N/A'} | GST: ${ledger.gstNumber || 'Unregistered'}`;
+
+			document.getElementById("ledgerTotalBilled").textContent = "₹" + parseFloat(ledger.totalBilled || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+			document.getElementById("ledgerTotalPaid").textContent = "₹" + parseFloat(ledger.totalPaid || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+			document.getElementById("ledgerClosingBalance").textContent = "₹" + parseFloat(ledger.closingBalance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+			const tbody = document.getElementById("ledgerTableBody");
+			tbody.innerHTML = "";
+
+			if (!ledger.entries || ledger.entries.length === 0) {
+				tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No transactions found for this party.</td></tr>`;
+				return;
+			}
+
+			ledger.entries.forEach(e => {
+				const tr = document.createElement("tr");
+				tr.innerHTML = `
+					<td>${e.date}</td>
+					<td><strong>${e.type}</strong></td>
+					<td><code>${e.referenceNo}</code></td>
+					<td class="text-end ${e.debit > 0 ? 'text-danger fw-semibold' : ''}">${e.debit > 0 ? '₹' + parseFloat(e.debit).toFixed(2) : '-'}</td>
+					<td class="text-end ${e.credit > 0 ? 'text-success fw-semibold' : ''}">${e.credit > 0 ? '₹' + parseFloat(e.credit).toFixed(2) : '-'}</td>
+					<td class="text-end fw-bold">₹${parseFloat(e.runningBalance).toFixed(2)}</td>
+					<td class="text-muted small">${e.notes || '-'}</td>
+				`;
+				tbody.appendChild(tr);
+			});
+		}
+
+		function shareLedgerWhatsApp() {
+			if (!currentLedger) return;
+			let phone = (currentLedger.mobile || '').replace(/\D/g, '');
+			if (phone.length === 10) phone = '91' + phone;
+
+			const bal = parseFloat(currentLedger.closingBalance || 0).toFixed(2);
+			const msg = `Namaste ${currentLedger.partyName} ji! 🙏\n\nAapka Ledger Statement summary:\nTotal Billed: ₹${parseFloat(currentLedger.totalBilled || 0).toFixed(2)}\nTotal Settled: ₹${parseFloat(currentLedger.totalPaid || 0).toFixed(2)}\n*Net Closing Balance: ₹${bal}*\n\nDhanyawad!`;
+
+			const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+			window.open(waUrl, '_blank');
+		}
+	</script>
+	</th:block>
+</body>
+</html>

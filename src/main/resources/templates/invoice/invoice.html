@@ -2,6 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org"
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
 	layout:decorate="~{layout/layout}">
+<head>
+    <title>Invoices Directory</title>
+</head>
 <body>
 
 	<div layout:fragment="content">
@@ -10,216 +13,857 @@
 
 		<div class="container-fluid">
 
-			<!-- ===========================
-             FILTER SECTION
-        ============================ -->
+			<!-- Sales Metrics Ribbon (Matches myBillBook's Sales Invoices Screen) -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #6366f1 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Total Sales</span>
+								<h4 class="fw-bold mb-0 text-dark mt-1" id="metricTotalSales">₹0.00</h4>
+							</div>
+							<div class="p-2 rounded-circle" style="background-color: #eef2ff; color: #6366f1;">
+								<i class="bi bi-receipt-cutoff fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #10b981 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Paid</span>
+								<h4 class="fw-bold mb-0 text-success mt-1" id="metricTotalPaid">₹0.00</h4>
+							</div>
+							<div class="bg-success-subtle p-2 rounded-circle text-success">
+								<i class="bi bi-check2-circle fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #ef4444 !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Unpaid</span>
+								<h4 class="fw-bold mb-0 text-danger mt-1" id="metricTotalUnpaid">₹0.00</h4>
+							</div>
+							<div class="bg-danger-subtle p-2 rounded-circle text-danger">
+								<i class="bi bi-clock-history fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="card border-0 shadow-sm p-3 bg-white" style="border-radius: 10px; border-left: 4px solid #64748b !important;">
+						<div class="d-flex justify-content-between align-items-center">
+							<div>
+								<span class="text-muted small fw-semibold text-uppercase">Cancelled / Return</span>
+								<h4 class="fw-bold mb-0 text-secondary mt-1" id="metricTotalCancelled">₹0.00</h4>
+							</div>
+							<div class="bg-light p-2 rounded-circle text-secondary">
+								<i class="bi bi-x-circle fs-4"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 
-			<section class="filter-section">
+			<!-- Filter Section -->
+			<section class="toolbar d-flex justify-content-between mb-4">
+				<div class="toolbar-left d-flex gap-3 align-items-center">
+					<div class="search-box">
+						<i class="bi bi-search"></i>
+						<input type="text" id="invoiceSearch" placeholder="Search by Invoice # or Customer..." onkeyup="filterInvoices()">
+					</div>
 
-				<div class="search-box">
-
-					<i class="fas fa-search"></i> <input type="text"
-						placeholder="Search invoices...">
-
+					<select id="invoiceStatusFilter" class="form-select" style="width: 170px;" onchange="filterInvoices()">
+						<option value="">All Statuses</option>
+						<option value="Paid">Paid</option>
+						<option value="Partial">Partial</option>
+						<option value="Unpaid">Unpaid</option>
+						<option value="Partial Return">Partial Return</option>
+						<option value="Returned">Returned</option>
+					</select>
 				</div>
 
-				<select>
-
-					<option>All Customers</option>
-
-					<option>ABC Enterprise</option>
-
-					<option>XYZ Solutions</option>
-
-				</select> <select>
-
-					<option>All Status</option>
-
-					<option>Paid</option>
-
-					<option>Partial</option>
-
-					<option>Overdue</option>
-
-				</select>
-
-				<button class="date-btn">
-
-					<i class="far fa-calendar"></i> 01 May 2024 - 31 May 2024
-
-				</button>
-
-				<button class="create-btn">
-
-					<i class="fas fa-plus"></i> Create Invoice
-
-				</button>
-
-				<button class="icon-btn">
-
-					<i class="fas fa-download"></i> Export
-
-				</button>
-
-				<button class="icon-btn">
-
-					<i class="fas fa-print"></i> Print
-
-				</button>
-
+				<div class="toolbar-right d-flex gap-2">
+					<a th:href="@{/invoice/create}" class="btn btn-primary">
+						<i class="bi bi-plus-lg"></i> Create Invoice
+					</a>
+					<button class="btn btn-outline-secondary" onclick="exportInvoiceCSV()">
+						<i class="bi bi-download"></i> Export CSV
+					</button>
+				</div>
 			</section>
 
-			<!-- ===========================
-                TABLE START
-        ============================ -->
-
-			<section class="table-card">
-
-				<table>
-
-					<thead>
-
-						<tr>
-
-							<th>#</th>
-							<th>Invoice No.</th>
-							<th>Customer</th>
-							<th>Date</th>
-							<th>Due Date</th>
-							<th>Amount (₹)</th>
-							<th>Paid (₹)</th>
-							<th>Balance (₹)</th>
-							<th>Status</th>
-							<th>Action</th>
-
-						</tr>
-
-					</thead>
-
-					<tbody>
-						<tr>
-							<td>1</td>
-							<td><a href="#" class="invoice-link">INV-2024-0001</a></td>
-							<td>ABC Enterprises</td>
-							<td>31 May 2024</td>
-							<td class="due-date">15 Jun 2024</td>
-							<td>25,000.00</td>
-							<td>25,000.00</td>
-							<td>0.00</td>
-							<td><span class="status paid">Paid</span></td>
-							<td class="action-column"><a href="#" title="View"><i
-									class="far fa-eye"></i></a> <a href="#" title="Download"><i
-									class="fas fa-download"></i></a> <a href="#" title="More"><i
-									class="fas fa-ellipsis-v"></i></a></td>
-						</tr>
-
-						<tr>
-							<td>2</td>
-							<td><a href="#" class="invoice-link">INV-2024-0002</a></td>
-							<td>XYZ Solutions</td>
-							<td>30 May 2024</td>
-							<td class="due-date">14 Jun 2024</td>
-							<td>18,000.00</td>
-							<td>8,000.00</td>
-							<td>10,000.00</td>
-							<td><span class="status partial">Partial</span></td>
-							<td class="action-column"><a href="#"><i
-									class="far fa-eye"></i></a> <a href="#"><i
-									class="fas fa-download"></i></a> <a href="#"><i
-									class="fas fa-ellipsis-v"></i></a></td>
-						</tr>
-
-						<tr>
-							<td>3</td>
-							<td><a href="#" class="invoice-link">INV-2024-0003</a></td>
-							<td>Global Tech</td>
-							<td>29 May 2024</td>
-							<td class="due-date">13 Jun 2024</td>
-							<td>12,500.00</td>
-							<td>12,500.00</td>
-							<td>0.00</td>
-							<td><span class="status paid">Paid</span></td>
-							<td class="action-column"><a href="#"><i
-									class="far fa-eye"></i></a> <a href="#"><i
-									class="fas fa-download"></i></a> <a href="#"><i
-									class="fas fa-ellipsis-v"></i></a></td>
-						</tr>
-
-						<tr>
-							<td>4</td>
-							<td><a href="#" class="invoice-link">INV-2024-0004</a></td>
-							<td>PCI Industries</td>
-							<td>28 May 2024</td>
-							<td class="due-date">12 Jun 2024</td>
-							<td>33,000.00</td>
-							<td>0.00</td>
-							<td>33,000.00</td>
-							<td><span class="status overdue">Overdue</span></td>
-							<td class="action-column"><a href="#"><i
-									class="far fa-eye"></i></a> <a href="#"><i
-									class="fas fa-download"></i></a> <a href="#"><i
-									class="fas fa-ellipsis-v"></i></a></td>
-						</tr>
-
-						<tr>
-							<td>5</td>
-							<td><a href="#" class="invoice-link">INV-2024-0005</a></td>
-							<td>LMN Pvt Ltd</td>
-							<td>27 May 2024</td>
-							<td class="due-date">11 Jun 2024</td>
-							<td>9,800.00</td>
-							<td>9,800.00</td>
-							<td>0.00</td>
-							<td><span class="status paid">Paid</span></td>
-							<td class="action-column"><a href="#"><i
-									class="far fa-eye"></i></a> <a href="#"><i
-									class="fas fa-download"></i></a> <a href="#"><i
-									class="fas fa-ellipsis-v"></i></a></td>
-						</tr>
-					</tbody>
-
-				</table>
-
-				<!-- ===========================
-                    TABLE FOOTER
-            ============================ -->
-
-				<div class="table-footer">
-
-					<div class="table-info">
-						Showing <strong>1</strong> to <strong>5</strong> of <strong>25</strong>
-						invoices
-					</div>
-
-					<div class="pagination">
-
-						<button class="page-btn">
-							<i class="fas fa-angle-left"></i>
-						</button>
-
-						<button class="page-btn active">1</button>
-
-						<button class="page-btn">2</button>
-
-						<button class="page-btn">3</button>
-
-						<button class="page-btn">4</button>
-
-						<button class="page-btn">5</button>
-
-						<button class="page-btn">
-							<i class="fas fa-angle-right"></i>
-						</button>
-
-					</div>
-
+			<!-- Invoices Table -->
+			<section class="customer-card table-card">
+				<div class="table-responsive">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Invoice No.</th>
+								<th>Customer</th>
+								<th>Invoice Date</th>
+								<th>Due Date</th>
+								<th>Total (₹)</th>
+								<th>Paid (₹)</th>
+								<th>Balance (₹)</th>
+								<th>Status</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody id="invoicesTableBody">
+							<tr>
+								<td colspan="10" class="text-center py-4">
+									<div class="spinner-border text-primary" role="status">
+										<span class="visually-hidden">Loading...</span>
+									</div>
+									<p class="mt-2 text-muted">Loading invoices...</p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
+				<div class="table-footer d-flex justify-content-between align-items-center mt-3">
+					<div id="invoiceCountInfo" class="text-muted">Showing 0 invoices</div>
+				</div>
 			</section>
 
 		</div>
 
+		<!-- Return / Credit Note Modal -->
+		<div class="modal fade" id="returnModal" tabindex="-1" aria-labelledby="returnModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content shadow-lg border-0">
+					<div class="modal-header bg-warning bg-opacity-10 border-bottom">
+						<div class="d-flex align-items-center gap-2">
+							<div class="p-2 bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+								<i class="bi bi-arrow-return-left fs-5"></i>
+							</div>
+							<div>
+								<h5 class="modal-title fw-bold mb-0" id="returnModalLabel">Issue Credit Note / Return Item</h5>
+								<small class="text-muted" id="returnModalSubtitle">GST Compliant Sales Return</small>
+							</div>
+						</div>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+
+					<div class="modal-body p-4">
+						<div class="row g-3 mb-3 p-3 bg-light rounded-3">
+							<div class="col-md-4">
+								<small class="text-muted d-block">Original Invoice #</small>
+								<strong id="modalInvoiceNo" class="text-primary">-</strong>
+							</div>
+							<div class="col-md-4">
+								<small class="text-muted d-block">Customer Name</small>
+								<strong id="modalCustomerName">-</strong>
+							</div>
+							<div class="col-md-4">
+								<small class="text-muted d-block">Customer Phone</small>
+								<strong id="modalCustomerPhone">-</strong>
+							</div>
+						</div>
+
+						<h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-box-seam me-1"></i> Select Items to Return</h6>
+						<p class="text-muted small mb-2">Check the item(s) being returned and enter the quantity to return. Stock will be restored automatically.</p>
+
+						<div class="table-responsive mb-4">
+							<table class="table table-bordered table-sm align-middle">
+								<thead class="table-light">
+									<tr>
+										<th style="width: 40px;" class="text-center">Select</th>
+										<th>Product / Item</th>
+										<th class="text-center" style="width: 100px;">Sold Qty</th>
+										<th class="text-end" style="width: 110px;">Price (₹)</th>
+										<th class="text-center" style="width: 130px;">Return Qty</th>
+										<th class="text-end" style="width: 130px;">Refund (₹)</th>
+									</tr>
+								</thead>
+								<tbody id="returnItemsTableBody">
+									<!-- Dynamic Return Items -->
+								</tbody>
+							</table>
+						</div>
+
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label class="form-label fw-semibold">Refund Method <span class="text-danger">*</span></label>
+								<div class="d-flex gap-3 mt-1">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="refundTypeRadio" id="refundCash" value="CASH" checked>
+										<label class="form-check-label" for="refundCash">
+											<strong>Cash Refund</strong>
+											<div class="small text-muted">Customer ko cash wapas diya</div>
+										</label>
+									</div>
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="refundTypeRadio" id="refundCredit" value="STORE_CREDIT">
+										<label class="form-check-label" for="refundCredit">
+											<strong>Store Credit</strong>
+											<div class="small text-muted">Customer ledger me balance add hoga</div>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<div class="col-md-6">
+								<div class="p-3 bg-light rounded text-end">
+									<div class="text-muted small">Total Refund Amount:</div>
+									<div class="fs-4 fw-bold text-success" id="returnTotalRefund">₹0.00</div>
+									<small class="text-muted">(Includes proportional GST)</small>
+								</div>
+							</div>
+
+							<div class="col-12 mt-3">
+								<label for="returnReason" class="form-label fw-semibold">Return Reason / Notes</label>
+								<input type="text" id="returnReason" class="form-control" placeholder="e.g. Defective piece, Customer changed mind, Size mismatch" value="Customer Return">
+							</div>
+						</div>
+					</div>
+
+					<div class="modal-footer bg-light border-top">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+						<button type="button" class="btn btn-warning fw-semibold px-4" id="btnSubmitReturn" onclick="submitReturnCreditNote()">
+							<i class="bi bi-check-circle me-1"></i> Issue Credit Note & Restock
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
 	</div>
 
+	<th:block layout:fragment="page-scripts">
+	<script>
+		let allInvoices = [];
+		let currentReturnInvoice = null;
+		let returnModalInstance = null;
+
+		document.addEventListener("DOMContentLoaded", function () {
+			loadInvoices();
+		});
+
+		function loadInvoices() {
+			fetch('/api/v1/invoices')
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && Array.isArray(data.data)) {
+						allInvoices = data.data;
+						renderInvoices(allInvoices);
+					} else {
+						showEmptyInvoices();
+					}
+				})
+				.catch(err => {
+					console.error("Error fetching invoices:", err);
+					showEmptyInvoices();
+				});
+		}
+
+		function renderInvoices(invoices) {
+			const tbody = document.getElementById("invoicesTableBody");
+			const countInfo = document.getElementById("invoiceCountInfo");
+
+			updateSalesMetrics(allInvoices);
+
+			if (!invoices || invoices.length === 0) {
+				showEmptyInvoices();
+				return;
+			}
+
+			tbody.innerHTML = "";
+			const totalCount = invoices.length;
+			invoices.forEach((inv, index) => {
+				const isLastRows = (totalCount > 1 && index >= totalCount - 2);
+				const dropClass = isLastRows ? "dropup" : "dropdown";
+				const tr = document.createElement("tr");
+
+				let badgeClass = "bg-secondary";
+				if (inv.status === 'Paid') badgeClass = "bg-success";
+				else if (inv.status === 'Partial') badgeClass = "bg-warning text-dark";
+				else if (inv.status === 'Unpaid') badgeClass = "bg-danger";
+				else if (inv.status === 'Partial Return') badgeClass = "bg-info text-dark";
+				else if (inv.status === 'Returned') badgeClass = "bg-dark";
+
+				tr.innerHTML = `
+					<td>${index + 1}</td>
+					<td><strong><a href="/api/v1/invoices/${inv.id}/pdf" target="_blank">${inv.invoiceNumber || 'N/A'}</a></strong></td>
+					<td>${inv.customerName || 'N/A'}</td>
+					<td>${inv.invoiceDate || 'N/A'}</td>
+					<td>${inv.dueDate || 'N/A'}</td>
+					<td>₹${parseFloat(inv.totalAmount || 0).toFixed(2)}</td>
+					<td>₹${parseFloat(inv.paidAmount || 0).toFixed(2)}</td>
+					<td class="${inv.balanceAmount > 0 ? 'text-danger fw-semibold' : ''}">₹${parseFloat(inv.balanceAmount || 0).toFixed(2)}</td>
+					<td><span class="badge ${badgeClass}">${inv.status || 'Unpaid'}</span></td>
+					<td>
+						<div class="${dropClass}">
+							<button class="btn btn-sm btn-light border px-2 py-1" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" title="Actions">
+								<i class="bi bi-three-dots-vertical fs-6"></i>
+							</button>
+							<ul class="dropdown-menu dropdown-menu-end table-action-menu">
+								<li>
+									<a class="dropdown-item" href="/api/v1/invoices/${inv.id}/pdf" target="_blank">
+										<i class="bi bi-file-earmark-pdf text-primary"></i>
+										<span>Print A4 PDF</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="javascript:void(0)" onclick="printThermalSlip(${inv.id})">
+										<i class="bi bi-printer text-dark"></i>
+										<span>Thermal POS Slip</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="javascript:void(0)" onclick="shareInvoiceWhatsApp('${inv.customerMobile || ''}', '${inv.customerName || 'Customer'}', '${inv.invoiceNumber}', '${inv.totalAmount}', '${inv.balanceAmount}', ${inv.id})">
+										<i class="bi bi-whatsapp text-success"></i>
+										<span>Share on WhatsApp</span>
+									</a>
+								</li>
+								<li>
+									<a class="dropdown-item" href="javascript:void(0)" onclick="openReturnModal(${inv.id})">
+										<i class="bi bi-arrow-return-left text-warning"></i>
+										<span>Sales Return / Credit Note</span>
+									</a>
+								</li>
+								${inv.status !== 'Paid' ? `
+								<li>
+									<a class="dropdown-item text-success" href="javascript:void(0)" onclick="markPaid(${inv.id})">
+										<i class="bi bi-check2-circle"></i>
+										<span>Record Payment (Mark Paid)</span>
+									</a>
+								</li>
+								` : ''}
+								<li><hr class="dropdown-divider my-1"></li>
+								<li>
+									<a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteInvoice(${inv.id}, '${inv.invoiceNumber}')">
+										<i class="bi bi-trash"></i>
+										<span>Delete Invoice</span>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			countInfo.textContent = `Showing ${invoices.length} invoice(s)`;
+		}
+
+		function updateSalesMetrics(invoices) {
+			let totalSales = 0;
+			let totalPaid = 0;
+			let totalUnpaid = 0;
+			let totalCancelled = 0;
+
+			invoices.forEach(inv => {
+				const tot = parseFloat(inv.totalAmount || 0);
+				const paid = parseFloat(inv.paidAmount || 0);
+				const bal = parseFloat(inv.balanceAmount || 0);
+
+				if (inv.status === 'Returned' || inv.status === 'Cancelled') {
+					totalCancelled += tot;
+				} else {
+					totalSales += tot;
+					totalPaid += paid;
+					totalUnpaid += bal;
+				}
+			});
+
+			document.getElementById("metricTotalSales").textContent = '₹' + totalSales.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricTotalPaid").textContent = '₹' + totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricTotalUnpaid").textContent = '₹' + totalUnpaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			document.getElementById("metricTotalCancelled").textContent = '₹' + totalCancelled.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+		}
+
+		function showEmptyInvoices() {
+			const tbody = document.getElementById("invoicesTableBody");
+			const countInfo = document.getElementById("invoiceCountInfo");
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="10" class="text-center py-5">
+						<i class="bi bi-receipt text-muted" style="font-size: 3rem;"></i>
+						<h5 class="mt-3 text-muted">No Invoices Found</h5>
+						<p class="text-muted">Generate professional tax invoices for your customers in seconds.</p>
+						<a href="/invoice/create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Create Invoice</a>
+					</td>
+				</tr>
+			`;
+			countInfo.textContent = "Showing 0 invoices";
+		}
+
+		function filterInvoices() {
+			const query = document.getElementById("invoiceSearch").value.toLowerCase();
+			const status = document.getElementById("invoiceStatusFilter").value;
+
+			const filtered = allInvoices.filter(inv => {
+				const matchesQuery = (inv.invoiceNumber && inv.invoiceNumber.toLowerCase().includes(query)) ||
+									 (inv.customerName && inv.customerName.toLowerCase().includes(query));
+				const matchesStatus = !status || inv.status === status;
+				return matchesQuery && matchesStatus;
+			});
+
+			renderInvoices(filtered);
+		}
+
+		function markPaid(id) {
+			Swal.fire({
+				title: 'Mark as Paid?',
+				text: 'Are you sure you want to mark this invoice as completely Paid?',
+				icon: 'question',
+				showCancelButton: true,
+				confirmButtonColor: '#10b981',
+				cancelButtonColor: '#6c757d',
+				confirmButtonText: 'Yes, mark Paid'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					fetch(`/api/v1/invoices/${id}/status?status=Paid`, { method: 'PATCH' })
+						.then(res => res.json())
+						.then(data => {
+							if (data && data.success === 'true') {
+								Swal.fire({
+									icon: 'success',
+									title: 'Paid Successfully',
+									text: 'Invoice status has been updated to Paid.',
+									timer: 2000,
+									showConfirmButton: false
+								});
+								loadInvoices();
+							} else {
+								Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Error updating status' });
+							}
+						})
+						.catch(err => Swal.fire({ icon: 'error', title: 'Error', text: '' + err }));
+				}
+			});
+		}
+
+		function deleteInvoice(id, invNo) {
+			Swal.fire({
+				title: 'Delete Invoice?',
+				html: `Are you sure you want to delete invoice <strong>${invNo}</strong>?<br><small class="text-muted">Stock will be automatically restored.</small>`,
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#ef4444',
+				cancelButtonColor: '#6c757d',
+				confirmButtonText: 'Yes, delete it!'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					fetch(`/api/v1/invoices/${id}`, { method: 'DELETE' })
+						.then(res => res.json())
+						.then(data => {
+							if (data && data.success === 'true') {
+								Swal.fire({
+									icon: 'success',
+									title: 'Deleted & Restocked!',
+									text: 'Invoice deleted and items returned to inventory.',
+									timer: 2200,
+									showConfirmButton: false
+								});
+								loadInvoices();
+							} else {
+								Swal.fire({ icon: 'error', title: 'Delete Failed', text: data.message || 'Error deleting invoice' });
+							}
+						})
+						.catch(err => Swal.fire({ icon: 'error', title: 'Error', text: '' + err }));
+				}
+			});
+		}
+
+		function exportInvoiceCSV() {
+			if (!allInvoices.length) {
+				Swal.fire({ icon: 'info', title: 'No Data', text: 'No invoices to export!' });
+				return;
+			}
+			let csv = "Invoice No,Customer,Date,DueDate,Total,Paid,Balance,Status\n";
+			allInvoices.forEach(inv => {
+				csv += `"${inv.invoiceNumber || ''}","${inv.customerName || ''}","${inv.invoiceDate || ''}","${inv.dueDate || ''}","${inv.totalAmount || 0}","${inv.paidAmount || 0}","${inv.balanceAmount || 0}","${inv.status || ''}"\n`;
+			});
+			const blob = new Blob([csv], { type: 'text/csv' });
+			const url = window.URL.createObjectURL(blob);
+			const a = document.createElement('a');
+			a.setAttribute('href', url);
+			a.setAttribute('download', 'invoices.csv');
+			a.click();
+		}
+
+		function shareInvoiceWhatsApp(mobile, customerName, invNo, total, balance, invId) {
+			let phone = (mobile || '').replace(/\D/g, '');
+			if (phone.length === 10) phone = '91' + phone;
+
+			const pdfLink = `${window.location.origin}/api/v1/invoices/${invId}/pdf`;
+			const balNum = parseFloat(balance || 0);
+
+			let msg = `Namaste ${customerName || 'Customer'} ji! 🙏\n\nAapka bill generate ho gaya hai:\n📄 *Invoice No:* ${invNo}\n💰 *Total Amount:* ₹${parseFloat(total || 0).toFixed(2)}`;
+			if (balNum > 0) {
+				msg += `\n⚠️ *Pending Balance:* ₹${balNum.toFixed(2)}`;
+			} else {
+				msg += `\n✅ *Payment Status:* Paid Fully`;
+			}
+			msg += `\n\n📥 *Download Bill PDF:* ${pdfLink}\n\nDhanyawad! Have a great day.`;
+
+			const encodedMsg = encodeURIComponent(msg);
+			let waUrl = phone ? `https://wa.me/${phone}?text=${encodedMsg}` : `https://wa.me/?text=${encodedMsg}`;
+			window.open(waUrl, '_blank');
+		}
+
+		function openReturnModal(invoiceId) {
+			fetch(`/api/v1/invoices/${invoiceId}`)
+				.then(res => res.json())
+				.then(data => {
+					if (data && data.success === 'true' && data.data) {
+						currentReturnInvoice = data.data;
+						setupReturnModal(currentReturnInvoice);
+					} else {
+						Swal.fire({ icon: 'error', title: 'Failed to load', text: data.message || 'Invoice details not found' });
+					}
+				})
+				.catch(err => {
+					console.error("Error loading invoice for return:", err);
+					Swal.fire({ icon: 'error', title: 'Network Error', text: 'Failed to fetch invoice details.' });
+				});
+		}
+
+		function setupReturnModal(invoice) {
+			document.getElementById("modalInvoiceNo").textContent = invoice.invoiceNumber || 'N/A';
+			document.getElementById("modalCustomerName").textContent = invoice.customerName || 'N/A';
+			document.getElementById("modalCustomerPhone").textContent = invoice.customerMobile || 'N/A';
+			document.getElementById("returnReason").value = "Customer Return";
+			document.getElementById("refundCash").checked = true;
+
+			const tbody = document.getElementById("returnItemsTableBody");
+			tbody.innerHTML = "";
+
+			if (!invoice.items || invoice.items.length === 0) {
+				tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No line items in this invoice.</td></tr>`;
+				return;
+			}
+
+			invoice.items.forEach((item, idx) => {
+				const tr = document.createElement("tr");
+				tr.dataset.index = idx;
+				tr.dataset.itemId = item.id || '';
+				tr.dataset.productId = item.productId || '';
+				tr.dataset.productName = item.productName || item.description || '';
+				tr.dataset.unitPrice = item.unitPrice || 0;
+				tr.dataset.gstPercentage = item.gstPercentage || 0;
+				tr.dataset.soldQuantity = item.quantity || 0;
+
+				tr.innerHTML = `
+					<td class="text-center">
+						<input type="checkbox" class="form-check-input item-select-check" id="chk_item_${idx}" onchange="recalculateReturnTotal()">
+					</td>
+					<td>
+						<strong>${item.productName || item.description || 'Item'}</strong>
+						<div class="small text-muted">GST: ${item.gstPercentage || 0}%</div>
+					</td>
+					<td class="text-center">${item.quantity || 1}</td>
+					<td class="text-end">₹${parseFloat(item.unitPrice || 0).toFixed(2)}</td>
+					<td>
+						<input type="number" class="form-control form-control-sm text-center item-return-qty" 
+							id="qty_item_${idx}" 
+							value="1" 
+							min="1" 
+							max="${item.quantity || 1}" 
+							oninput="recalculateReturnTotal()"
+							disabled>
+					</td>
+					<td class="text-end fw-semibold item-refund-display" id="refund_item_${idx}">₹0.00</td>
+				`;
+				tbody.appendChild(tr);
+			});
+
+			recalculateReturnTotal();
+
+			if (!returnModalInstance) {
+				returnModalInstance = new bootstrap.Modal(document.getElementById("returnModal"));
+			}
+			returnModalInstance.show();
+		}
+
+		function recalculateReturnTotal() {
+			let totalRefund = 0;
+			const rows = document.querySelectorAll("#returnItemsTableBody tr");
+
+			rows.forEach(row => {
+				const check = row.querySelector(".item-select-check");
+				const qtyInput = row.querySelector(".item-return-qty");
+				const refundDisplay = row.querySelector(".item-refund-display");
+
+				if (!check || !qtyInput) return;
+
+				if (check.checked) {
+					qtyInput.disabled = false;
+					let qty = parseInt(qtyInput.value) || 0;
+					const maxQty = parseInt(qtyInput.max) || 1;
+
+					if (qty < 1) { qty = 1; qtyInput.value = 1; }
+					if (qty > maxQty) { qty = maxQty; qtyInput.value = maxQty; }
+
+					const unitPrice = parseFloat(row.dataset.unitPrice) || 0;
+					const gstPercentage = parseFloat(row.dataset.gstPercentage) || 0;
+
+					const taxable = qty * unitPrice;
+					const gst = taxable * (gstPercentage / 100);
+					const itemTotal = taxable + gst;
+
+					refundDisplay.textContent = "₹" + itemTotal.toFixed(2);
+					totalRefund += itemTotal;
+				} else {
+					qtyInput.disabled = true;
+					refundDisplay.textContent = "₹0.00";
+				}
+			});
+
+			document.getElementById("returnTotalRefund").textContent = "₹" + totalRefund.toFixed(2);
+		}
+
+		function submitReturnCreditNote() {
+			if (!currentReturnInvoice) return;
+
+			const selectedItems = [];
+			const rows = document.querySelectorAll("#returnItemsTableBody tr");
+
+			rows.forEach(row => {
+				const check = row.querySelector(".item-select-check");
+				const qtyInput = row.querySelector(".item-return-qty");
+
+				if (check && check.checked) {
+					const qty = parseInt(qtyInput.value) || 1;
+					const invoiceItemId = row.dataset.itemId ? parseInt(row.dataset.itemId) : null;
+
+					selectedItems.push({
+						invoiceItemId: invoiceItemId,
+						returnQuantity: qty
+					});
+				}
+			});
+
+			if (selectedItems.length === 0) {
+				Swal.fire({
+					icon: 'warning',
+					title: 'No Items Selected',
+					text: 'Please select at least one item checkbox to return!',
+					confirmButtonColor: '#f59e0b'
+				});
+				return;
+			}
+
+			const refundType = document.querySelector('input[name="refundTypeRadio"]:checked').value;
+			const reason = document.getElementById("returnReason").value.trim() || "Customer Return";
+
+			const payload = {
+				invoiceId: currentReturnInvoice.id,
+				refundType: refundType,
+				reason: reason,
+				items: selectedItems
+			};
+
+			const submitBtn = document.getElementById("btnSubmitReturn");
+			submitBtn.disabled = true;
+			submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...`;
+
+			fetch('/api/v1/credit-notes', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload)
+			})
+			.then(res => res.json())
+			.then(data => {
+				submitBtn.disabled = false;
+				submitBtn.innerHTML = `<i class="bi bi-check-circle me-1"></i> Issue Credit Note & Restock`;
+
+				if (data && data.success === 'true' && data.data) {
+					const creditNote = data.data;
+					if (returnModalInstance) returnModalInstance.hide();
+
+					const refundLabel = creditNote.refundType === 'CASH' ? 'Cash Refunded' : 'Store Credit Added';
+
+					Swal.fire({
+						icon: 'success',
+						title: 'Return Processed & Restocked!',
+						html: `
+							<div class="text-start p-3 bg-light rounded my-2">
+								<div class="d-flex justify-content-between mb-2">
+									<span class="text-muted">Doc Number:</span>
+									<strong class="text-primary">${creditNote.creditNoteNumber}</strong>
+								</div>
+								<div class="d-flex justify-content-between mb-2">
+									<span class="text-muted">Refund Mode:</span>
+									<span class="badge ${creditNote.refundType === 'CASH' ? 'bg-success' : 'bg-info text-dark'}">${refundLabel}</span>
+								</div>
+								<div class="d-flex justify-content-between mb-2">
+									<span class="text-muted">Refund Amount:</span>
+									<strong class="text-success fs-5">₹${parseFloat(creditNote.refundAmount || 0).toFixed(2)}</strong>
+								</div>
+								<div class="small text-muted mt-2 border-top pt-2">
+									<i class="bi bi-check-circle-fill text-success me-1"></i> Inventory stock has been automatically updated in the database.
+								</div>
+							</div>
+						`,
+						showCancelButton: true,
+						confirmButtonColor: '#3b82f6',
+						cancelButtonColor: '#6c757d',
+						confirmButtonText: '<i class="bi bi-file-earmark-pdf me-1"></i> View Receipt PDF',
+						cancelButtonText: 'Done'
+					}).then((result) => {
+						if (result.isConfirmed) {
+							window.open(`/api/v1/credit-notes/${creditNote.id}/pdf`, '_blank');
+						}
+					});
+
+					loadInvoices();
+				} else {
+					Swal.fire({
+						icon: 'error',
+						title: 'Return Failed',
+						text: data.message || 'An error occurred while creating return.'
+					});
+				}
+			})
+			.catch(err => {
+				submitBtn.disabled = false;
+				submitBtn.innerHTML = `<i class="bi bi-check-circle me-1"></i> Issue Credit Note & Restock`;
+				console.error("Error creating credit note:", err);
+				Swal.fire({
+					icon: 'error',
+					title: 'Server Error',
+					text: 'An unexpected error occurred: ' + err
+				});
+			});
+		}
+
+		async function printThermalSlip(invoiceId) {
+			try {
+				const res = await fetch(`/api/v1/invoices/${invoiceId}`);
+				const data = await res.json();
+				if (!res.ok || data.status !== '200' && data.status !== 200) {
+					Swal.fire('Error', 'Unable to fetch invoice details', 'error');
+					return;
+				}
+				const inv = data.data;
+
+				let compName = "INVOICE SAAS RETAIL";
+				let compGst = "";
+				let compPhone = "";
+				let compAddress = "";
+				try {
+					const cRes = await fetch('/api/v1/company');
+					const cData = await cRes.json();
+					if (cData && cData.data) {
+						compName = cData.data.companyName || compName;
+						compGst = cData.data.gstNumber ? 'GSTIN: ' + cData.data.gstNumber : '';
+						compPhone = cData.data.mobile ? 'Ph: ' + cData.data.mobile : '';
+						compAddress = cData.data.address || '';
+					}
+				} catch(e) {}
+
+				let itemRowsHtml = '';
+				if (inv.items && inv.items.length > 0) {
+					inv.items.forEach(item => {
+						itemRowsHtml += `
+							<tr>
+								<td style="text-align: left; padding: 2px 0;">${item.productName || 'Item'}</td>
+								<td style="text-align: center; padding: 2px 0;">${item.quantity}</td>
+								<td style="text-align: right; padding: 2px 0;">₹${Number(item.rate || item.unitPrice || 0).toFixed(2)}</td>
+								<td style="text-align: right; padding: 2px 0;">₹${Number(item.totalPrice || (item.quantity * (item.rate || item.unitPrice || 0))).toFixed(2)}</td>
+							</tr>
+						`;
+					});
+				}
+
+				const thermalHtml = `
+					<html>
+					<head>
+						<title>Thermal Receipt - ${inv.invoiceNumber}</title>
+						<style>
+							@page { size: 80mm auto; margin: 0; }
+							body {
+								font-family: 'Courier New', monospace;
+								font-size: 11px;
+								line-height: 1.25;
+								margin: 0;
+								padding: 10px;
+								width: 72mm;
+								color: #000;
+							}
+							.text-center { text-align: center; }
+							.text-right { text-align: right; }
+							.fw-bold { font-weight: bold; }
+							.divider { border-top: 1px dashed #000; margin: 5px 0; }
+							table { width: 100%; border-collapse: collapse; font-size: 11px; }
+							.footer { margin-top: 10px; text-align: center; font-size: 10px; }
+						</style>
+					</head>
+					<body>
+						<div class="text-center fw-bold" style="font-size: 14px;">${compName.toUpperCase()}</div>
+						${compAddress ? '<div class="text-center" style="font-size: 9px;">' + compAddress + '</div>' : ''}
+						${compGst ? '<div class="text-center">' + compGst + '</div>' : ''}
+						${compPhone ? '<div class="text-center">' + compPhone + '</div>' : ''}
+						<div class="divider"></div>
+						<div><strong>Bill No:</strong> ${inv.invoiceNumber}</div>
+						<div><strong>Date:</strong> ${inv.invoiceDate}</div>
+						<div><strong>Customer:</strong> ${inv.customerName || 'Cash Sale'}</div>
+						${inv.customerMobile ? '<div><strong>Phone:</strong> ' + inv.customerMobile + '</div>' : ''}
+						<div class="divider"></div>
+						<table>
+							<thead>
+								<tr style="border-bottom: 1px dashed #000;">
+									<th style="text-align: left; padding-bottom: 3px;">Item</th>
+									<th style="text-align: center; padding-bottom: 3px;">Qty</th>
+									<th style="text-align: right; padding-bottom: 3px;">Rate</th>
+									<th style="text-align: right; padding-bottom: 3px;">Amt</th>
+								</tr>
+							</thead>
+							<tbody>
+								${itemRowsHtml}
+							</tbody>
+						</table>
+						<div class="divider"></div>
+						<table>
+							<tr>
+								<td class="fw-bold">Total Amount:</td>
+								<td class="text-right fw-bold" style="font-size: 13px;">₹${Number(inv.totalAmount || 0).toFixed(2)}</td>
+							</tr>
+							<tr>
+								<td>Paid:</td>
+								<td class="text-right">₹${Number(inv.paidAmount || 0).toFixed(2)}</td>
+							</tr>
+							<tr>
+								<td class="fw-bold">Balance Due:</td>
+								<td class="text-right fw-bold">₹${Number(inv.balanceAmount || 0).toFixed(2)}</td>
+							</tr>
+						</table>
+						<div class="divider"></div>
+						<div class="footer">
+							<div>*** THANK YOU! VISIT AGAIN ***</div>
+							<div style="font-size: 8px; margin-top: 3px;">Software Powered by Ambika SaaS</div>
+						</div>
+						<script>
+							window.onload = function() {
+								window.print();
+								setTimeout(function() { window.close(); }, 500);
+							};
+						<\/script>
+					</body>
+					</html>
+				`;
+
+				const printWindow = window.open('', '_blank', 'width=350,height=600');
+				printWindow.document.open();
+				printWindow.document.write(thermalHtml);
+				printWindow.document.close();
+
+			} catch(e) {
+				console.error(e);
+				Swal.fire('Error', 'Failed to generate thermal print slip', 'error');
+			}
+		}
+	</script>
+	</th:block>
 </body>
 </html>

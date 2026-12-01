@@ -1,8 +1,0 @@
-@media ( max-width :991px) {
-	.sidebar {
-		margin-left: -260px;
-	}
-	.main-wrapper {
-		margin-left: 0;
-	}
-}

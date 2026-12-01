@@ -1,72 +1,54 @@
 <!DOCTYPE html>
-
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-
 <body>
 
 	<header th:fragment="header">
-
-		<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4">
-
-			<div class="container-fluid">
-
-				<button class="btn btn-outline-secondary" id="toggleSidebar">
-
+		<nav class="navbar navbar-expand-lg">
+			<div class="container-fluid p-0">
+				<button class="btn btn-outline-secondary d-lg-none" id="toggleSidebar">
 					<i class="bi bi-list"></i>
-
 				</button>
 
-				<div class="dropdown">
-
-					<button class="btn btn-light position-relative"
-						data-bs-toggle="dropdown">
-
-						<i class="bi bi-bell fs-5"></i> <span
-							class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-
-							3 </span>
-
-					</button>
-
-
-					<div class="dropdown">
-
-						<a class="dropdown-toggle text-decoration-none text-dark"
-							data-bs-toggle="dropdown" href="#"> <img
-							src="/assets/images/avatar.png" width="40" class="rounded-circle">
-
-							<span class="fw-semibold" sec:authentication="name"> Super Admin </span> <small
-							class="text-muted" sec:authentication="name"> administrator@invoicesaas.com </small>
-
-						</a>
-
-						<ul class="dropdown-menu dropdown-menu-end">
-
-							<li><a class="dropdown-item" href="/profile"> Profile </a></li>
-
-							<li><a class="dropdown-item" href="/settings"> Settings
-
-							</a></li>
-
-							<li><hr class="dropdown-divider"></li>
-
-							<li><a class="dropdown-item text-danger" href="/logout">
-
-									Logout </a></li>
-
-						</ul>
-
-					</div>
-
+				<div class="d-none d-lg-block">
+					<span class="text-muted fs-6 fw-medium"><i class="bi bi-lightning-charge text-warning"></i> Smart Billing Engine</span>
 				</div>
 
+				<div class="d-flex align-items-center gap-3 ms-auto">
+					<a th:href="@{/invoice/create}" class="btn btn-primary d-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm">
+						<i class="bi bi-plus-lg"></i>
+						<span>Create Invoice</span>
+					</a>
+
+					<div class="dropdown">
+						<a class="dropdown-toggle text-decoration-none d-flex align-items-center gap-2 p-1 px-2 rounded-3 text-dark bg-light border"
+							data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+							<i class="bi bi-buildings-fill fs-5 text-primary"></i>
+							<span class="fw-semibold small" id="headerCompanyName">My Business</span>
+						</a>
+
+						<ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+							<li class="px-3 py-2 border-bottom">
+								<small class="text-muted d-block">Signed in as</small>
+								<strong class="text-truncate d-block small" sec:authentication="name" style="max-width: 200px;">User</strong>
+							</li>
+							<li>
+								<a class="dropdown-item d-flex align-items-center gap-2 py-2" th:href="@{/add_company}">
+									<i class="bi bi-gear text-muted"></i> Business Profile
+								</a>
+							</li>
+							<li><hr class="dropdown-divider my-1"></li>
+							<li>
+								<a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" th:href="@{/logout}">
+									<i class="bi bi-box-arrow-right"></i> Logout
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
 			</div>
-
 		</nav>
-
 	</header>
 
 </body>
-
 </html>

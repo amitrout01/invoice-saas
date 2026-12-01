@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout/layout}">
+<head>
+    <title>Business & Tax Reports (CA रिपोर्ट्स)</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .report-stat-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border-left: 4px solid #3b82f6;
+        }
+        .report-stat-card.green { border-left-color: #10b981; }
+        .report-stat-card.red { border-left-color: #ef4444; }
+        .report-stat-card.yellow { border-left-color: #f59e0b; }
+    </style>
+</head>
+<body>
+
+	<div layout:fragment="content">
+
+		<div th:replace="~{fragments/page-header :: pageHeader('Business & CA Tax Reports (टैक्स व मुनाफा रिपोर्ट)','Home / Reports')}"></div>
+
+		<div class="container-fluid">
+
+			<!-- Profit & Loss Summary Row -->
+			<div class="row g-3 mb-4">
+				<div class="col-md-3">
+					<div class="report-stat-card green">
+						<small class="text-muted fw-bold">NET REVENUE (शुद्ध बिक्री)</small>
+						<h3 class="text-success mt-1" id="pnlNetSales">₹0.00</h3>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="report-stat-card yellow">
+						<small class="text-muted fw-bold">TOTAL PURCHASES (खरीद खर्च)</small>
+						<h3 class="text-warning mt-1" id="pnlPurchases">₹0.00</h3>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="report-stat-card red">
+						<small class="text-muted fw-bold">SHOP EXPENSES (दुकान खर्चे)</small>
+						<h3 class="text-danger mt-1" id="pnlExpenses">₹0.00</h3>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<div class="report-stat-card">
+						<small class="text-muted fw-bold">NET PROFIT (शुद्ध मुनाफा)</small>
+						<h3 class="text-primary mt-1" id="pnlNetProfit">₹0.00</h3>
+					</div>
+				</div>
+			</div>
+
+			<!-- Navigation Tabs for Reports -->
+			<ul class="nav nav-pills mb-4" id="reportTabs">
+				<li class="nav-item">
+					<button class="nav-link active" onclick="switchReportTab('gstr1Tab')">
+						<i class="bi bi-file-earmark-spreadsheet me-1"></i> GSTR-1 Sales Report
+					</button>
+				</li>
+				<li class="nav-item">
+					<button class="nav-link text-danger" onclick="switchReportTab('lowStockTab')">
+						<i class="bi bi-exclamation-triangle me-1"></i> Low Stock Alert Report
+					</button>
+				</li>
+			</ul>
+
+			<!-- GSTR-1 Report Table Card -->
+			<div id="gstr1Section" class="customer-card table-card">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="fw-bold mb-0">GSTR-1 Inward & Outward Supplies</h5>
+					<button class="btn btn-sm btn-outline-success" onclick="exportGstrCsv()">
+						<i class="bi bi-download me-1"></i> Export to CSV / Excel
+					</button>
+				</div>
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>Invoice #</th>
+								<th>Date</th>
+								<th>Customer Name</th>
+								<th>GSTIN</th>
+								<th>Type</th>
+								<th class="text-end">Taxable Value</th>
+								<th class="text-end">GST Amount</th>
+								<th class="text-end">Total Amount</th>
+							</tr>
+						</thead>
+						<tbody id="gstr1TableBody">
+							<tr><td colspan="8" class="text-center py-4 text-muted">Loading GSTR-1 data...</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- Low Stock Alert Report Card -->
+			<div id="lowStockSection" class="customer-card table-card d-none">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="fw-bold mb-0 text-danger"><i class="bi bi-bell-fill me-1"></i> Items Requiring Restock (Stock &lt;= 10)</h5>
+				</div>
+				<div class="table-responsive">
+					<table class="table align-middle">
+						<thead>
+							<tr>
+								<th>Product Name</th>
+								<th>SKU / Barcode</th>
+								<th>Available Quantity</th>
+								<th>Selling Price</th>
+								<th>Stock Status</th>
+							</tr>
+						</thead>
+						<tbody id="lowStockTableBody">
+							<tr><td colspan="5" class="text-center py-4 text-muted">Loading stock data...</td></tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+		</div>
+
+		<script>
+			let gstrData = [];
+
+			document.addEventListener("DOMContentLoaded", () => {
+				loadProfitLoss();
+				loadGstr1();
+				loadLowStock();
+			});
+
+			async function loadProfitLoss() {
+				try {
+					const res = await fetch('/api/v1/reports/profit-loss');
+					const data = await res.json();
+					if (res.ok && data.status === '200') {
+						const pnl = data.data;
+						document.getElementById('pnlNetSales').innerText = '₹' + Number(pnl.netSales || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+						document.getElementById('pnlPurchases').innerText = '₹' + Number(pnl.totalPurchases || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+						document.getElementById('pnlExpenses').innerText = '₹' + Number(pnl.totalExpenses || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
+						const netProf = Number(pnl.netProfit || 0);
+						const profitEl = document.getElementById('pnlNetProfit');
+						profitEl.innerText = (netProf >= 0 ? '+' : '-') + '₹' + Math.abs(netProf).toLocaleString('en-IN', {minimumFractionDigits: 2});
+						profitEl.className = netProf >= 0 ? 'text-primary mt-1' : 'text-danger mt-1';
+					}
+				} catch(e) {}
+			}
+
+			async function loadGstr1() {
+				try {
+					const res = await fetch('/api/v1/reports/gstr-1');
+					const data = await res.json();
+					if (res.ok && data.status === '200') {
+						gstrData = data.data || [];
+						renderGstr(gstrData);
+					}
+				} catch(e) {}
+			}
+
+			function renderGstr(list) {
+				const tbody = document.getElementById('gstr1TableBody');
+				tbody.innerHTML = '';
+				if (!list || list.length === 0) {
+					tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No sales invoices found for GSTR-1.</td></tr>';
+					return;
+				}
+				list.forEach(inv => {
+					const tr = document.createElement('tr');
+					tr.innerHTML = `
+						<td><strong>${inv.invoiceNumber}</strong></td>
+						<td>${inv.invoiceDate}</td>
+						<td>${inv.customerName}</td>
+						<td><code>${inv.customerGst || '-'}</code></td>
+						<td><span class="badge ${inv.invoiceType === 'B2B' ? 'bg-primary' : 'bg-secondary'}">${inv.invoiceType}</span></td>
+						<td class="text-end">₹${Number(inv.taxableValue).toFixed(2)}</td>
+						<td class="text-end">₹${Number(inv.taxAmount).toFixed(2)}</td>
+						<td class="text-end fw-bold">₹${Number(inv.totalAmount).toFixed(2)}</td>
+					`;
+					tbody.appendChild(tr);
+				});
+			}
+
+			async function loadLowStock() {
+				try {
+					const res = await fetch('/api/v1/reports/low-stock');
+					const data = await res.json();
+					const tbody = document.getElementById('lowStockTableBody');
+					tbody.innerHTML = '';
+					if (res.ok && data.status === '200') {
+						const list = data.data || [];
+						if (list.length === 0) {
+							tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-success"><i class="bi bi-check-circle me-1"></i> All products have healthy stock levels (&gt;10 units).</td></tr>';
+							return;
+						}
+						list.forEach(p => {
+							const isOut = p.status === 'OUT_OF_STOCK';
+							const tr = document.createElement('tr');
+							tr.innerHTML = `
+								<td><strong>${p.productName}</strong></td>
+								<td><code>${p.sku}</code></td>
+								<td class="fw-bold ${isOut ? 'text-danger' : 'text-warning'}">${p.currentStock} Units</td>
+								<td>₹${Number(p.sellingPrice).toFixed(2)}</td>
+								<td><span class="badge ${isOut ? 'bg-danger' : 'bg-warning text-dark'}">${p.status}</span></td>
+							`;
+							tbody.appendChild(tr);
+						});
+					}
+				} catch(e) {}
+			}
+
+			function switchReportTab(tab) {
+				const gstrSec = document.getElementById('gstr1Section');
+				const lowSec = document.getElementById('lowStockSection');
+				const tabs = document.querySelectorAll('#reportTabs button');
+				tabs.forEach(t => t.classList.remove('active'));
+
+				if (tab === 'gstr1Tab') {
+					tabs[0].classList.add('active');
+					gstrSec.classList.remove('d-none');
+					lowSec.classList.add('d-none');
+				} else {
+					tabs[1].classList.add('active');
+					gstrSec.classList.add('d-none');
+					lowSec.classList.remove('d-none');
+				}
+			}
+
+			function exportGstrCsv() {
+				if (!gstrData || gstrData.length === 0) {
+					Swal.fire('No Data', 'No invoices available to export', 'info');
+					return;
+				}
+				let csv = 'Invoice Number,Date,Customer,GSTIN,Type,Taxable Value,Tax Amount,Total Amount\n';
+				gstrData.forEach(r => {
+					csv += `"${r.invoiceNumber}","${r.invoiceDate}","${r.customerName}","${r.customerGst}","${r.invoiceType}",${r.taxableValue},${r.taxAmount},${r.totalAmount}\n`;
+				});
+				const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+				const link = document.createElement('a');
+				link.href = URL.createObjectURL(blob);
+				link.download = `GSTR1_Report_${new Date().toISOString().split('T')[0]}.csv`;
+				link.click();
+			}
+		</script>
+	</div>
+
+</body>
+</html>

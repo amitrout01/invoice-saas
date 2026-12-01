@@ -6,6 +6,7 @@ public class LoginResponse {
 	private String refreshToken;
 	private String tokenType;
 	private String expiresIn;
+	private String redirectUrl;
 
 	public LoginResponse() {
 	}
@@ -18,7 +19,20 @@ public class LoginResponse {
 		this.expiresIn = expiresIn;
 	}
 
+	public LoginResponse(String accessToken, String refreshToken, String tokenType, String expiresIn, String redirectUrl) {
+
+		this.accessToken = accessToken;
+		this.refreshToken = refreshToken;
+		this.tokenType = tokenType;
+		this.expiresIn = expiresIn;
+		this.redirectUrl = redirectUrl;
+	}
+
 	public String getAccessToken() {
+		return accessToken;
+	}
+
+	public String getToken() {
 		return accessToken;
 	}
 
@@ -48,5 +62,13 @@ public class LoginResponse {
 
 	public void setExpiresIn(String expiresIn) {
 		this.expiresIn = expiresIn;
+	}
+
+	public String getRedirectUrl() {
+		return redirectUrl;
+	}
+
+	public void setRedirectUrl(String redirectUrl) {
+		this.redirectUrl = redirectUrl;
 	}
 }
